@@ -150,7 +150,7 @@ const { error } = await supabase.from('products').insert([{
         <div style={{ fontSize: '48px' }}>🌾</div>
         <h1 style={{ margin: '5px 0', fontSize: '32px', letterSpacing: '-0.5px' }}>AniMarket</h1>
         <p style={{ margin: 0, opacity: 0.9 }}>Davao Farmers Market • Direct from Farm to You</p>
-        <div style={{ marginTop: '14px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div style={{ marginTop: '14px', display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
           <span style={{ background: 'rgba(255,255,255,0.2)', padding: '5px 12px', borderRadius: '20px', fontSize: '13px' }}>🌱 {products.length} Crops Listed</span>
           <span style={{ background: 'rgba(255,255,255,0.2)', padding: '5px 12px', borderRadius: '20px', fontSize: '13px' }}>📍 Davao City</span>
           <span style={{ background: 'rgba(255,255,255,0.2)', padding: '5px 12px', borderRadius: '20px', fontSize: '13px' }}>💚 No Middleman</span>
@@ -162,7 +162,7 @@ const { error } = await supabase.from('products').insert([{
         <form onSubmit={editingId ? updatePost : handleSubmit} style={{ background: 'white', padding: '20px', borderRadius: '16px', boxShadow: '0 2px 12px rgba(0,0,0,0.06)', height: 'fit-content', position: 'sticky', top: '20px' }}>
           <h3 style={{ margin: '0 0 4px' }}>🧑‍🌾 List Your Crop</h3>
           <p style={{ margin: '0 0 14px', fontSize: '13px', color: '#666' }}>Free for Davao farmers</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', gap: '10px' }}>
             <input style={inputStyle} placeholder="🥭 Crop Name - ex: Mangosteen" value={form.crop} onChange={e => setForm({...form, crop: e.target.value})} required />
             <div style={{ border: '1px dashed #ccc', borderRadius: '10px', padding: '10px', textAlign: 'center' }}>
   <label style={{ fontSize: '13px', fontWeight: 'bold', cursor: 'pointer', color: '#1a7a3a' }}>
@@ -173,11 +173,11 @@ const { error } = await supabase.from('products').insert([{
   {form.img && <img src={form.img} alt="Crop" style={{ width: '100%', height: '120px', objectFit: 'cover', marginTop: '8px', borderRadius: '8px' }} />}
 </div>
             <input style={inputStyle} placeholder="👨 Farmer Name" value={form.farmer} onChange={e => setForm({...form, farmer: e.target.value})} required />
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '10px' }}>
               <input style={inputStyle} placeholder="📱 Phone" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} required />
               <input style={inputStyle} placeholder="📦 Qty (kg)" type="number" value={form.qty} onChange={e => setForm({...form, qty: e.target.value})} required />
             </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '10px' }}>
               <input style={inputStyle} placeholder="💰 Price / kg" type="number" value={form.price} onChange={e => setForm({...form, price: e.target.value})} required />
               <input style={inputStyle} placeholder="📍 Location" value={form.loc} onChange={e => setForm({...form, loc: e.target.value})} required />
             </div>
@@ -199,7 +199,7 @@ const { error } = await supabase.from('products').insert([{
             <input style={inputStyle} placeholder="📝 Note - ex: Fresh harvest, sweet" value={form.note} onChange={e => setForm({...form, note: e.target.value})} />
           </div>
           {editingId ? (
-  <div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
+  <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '8px', marginTop: '14px' }}>
     <button onClick={updatePost} style={{ width: '100%', padding: '12px', background: '#ff9800', color: 'white', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '15px' }}>💾 Update Crop</button>
     <button onClick={() => { setEditingId(null); setForm({ crop: '', farmer: '', phone: '', qty: '', unit: 'kg', price: '', loc: '', gcash_num: '', gcash_qr: '', img: '' }) }} style={{ padding: '12px 16px', background: '#eee', border: 'none', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', fontSize: '15px' }}>Cancel</button>
   </div>
@@ -211,7 +211,7 @@ const { error } = await supabase.from('products').insert([{
 
         {/* LIST */}
         <div>
-          <div style={{ display: 'flex', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' }}>
             <input style={{ ...inputStyle, flex: 1, minWidth: '200px' }} placeholder="🔍 Search crop, farmer, location..." value={search} onChange={e => setSearch(e.target.value)} />
             <select style={{ ...inputStyle, width: 'auto' }} value={filterLoc} onChange={e => setFilterLoc(e.target.value)}>
               {locations.map(l => <option key={l} value={l}>{l === 'All' ? '📍 All Locations' : l}</option>)}
@@ -234,7 +234,7 @@ const { error } = await supabase.from('products').insert([{
   <div style={{ background: '#eaf5ec', fontSize: '64px', textAlign: 'center', padding: '18px 0' }}>{getEmoji(p.crop)}</div>
 )}
                 <div style={{ padding: '14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'start' }}>
                     <h3 style={{ margin: 0, textTransform: 'capitalize' }}>{p.crop}</h3>
                     <span style={{ background: '#eaf5ec', color: '#1a7a3a', padding: '3px 8px', borderRadius: '20px', fontSize: '11px', fontWeight: 'bold' }}>{p.delivery || 'Pickup'}</span>
                   </div>
@@ -244,32 +244,32 @@ const { error } = await supabase.from('products').insert([{
 </p>
                   <p style={{ margin: '4px 0', fontSize: '13px', color: '#555' }}>📦 {p.qty} kg available</p>
                   {p.note && <p style={{ margin: '8px 0', fontSize: '13px', background: '#fff8e1', padding: '8px', borderRadius: '8px' }}>💬 "{p.note}"</p>}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
                     <div><span style={{ fontSize: '20px', fontWeight: 'bold', color: '#1a7a3a' }}>₱{p.price}</span><span style={{ fontSize: '12px', color: '#888' }}> / kg</span></div>
                    
-<div style={{ display: 'flex', gap: '4px', marginTop: '12px', borderTop: '1px solid #eee', paddingTop: '10px' }}>
+<div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', gap: '4px', marginTop: '12px', borderTop: '1px solid #eee', paddingTop: '10px' }}>
 
-  <a href={`tel:${p.phone}`} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#1a7a3a', color: 'white', padding: '10px 4px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
+  <a href={`tel:${p.phone}`} style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#1a7a3a', color: 'white', padding: '10px 4px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
     <span style={{ fontSize: '18px', lineHeight: '1' }}>📞</span>
     <span style={{ fontSize: '11px', fontWeight: 'bold', lineHeight: '1', whiteSpace: 'nowrap' }}>Call</span>
   </a>
 
-  <a href={`sms:${p.phone}`} style={{ flex: 1.35, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#e8f5e9', color: '#1a7a3a', padding: '10px 6px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
+  <a href={`sms:${p.phone}`} style={{ flex: 1.35, minWidth: 0, display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#e8f5e9', color: '#1a7a3a', padding: '10px 6px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
     <span style={{ fontSize: '18px', lineHeight: '1' }}>💬</span>
     <span style={{ fontSize: '11px', fontWeight: 'bold', lineHeight: '1', whiteSpace: 'nowrap' }}>Message</span>
   </a>
 
-  <a href={`sms:${p.phone}?body=${encodeURIComponent(`Hello ${p.farmer}, gusto ko mag-reserve og ${p.crop} - ₱${p.price}/kg. Pila ka kg available? - from AniMarket`)}`} style={{ flex: 1.35, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#ff9800', color: 'white', padding: '10px 6px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
+  <a href={`sms:${p.phone}?body=${encodeURIComponent(`Hello ${p.farmer}, gusto ko mag-reserve og ${p.crop} - ₱${p.price}/kg. Pila ka kg available? - from AniMarket`)}`} style={{ flex: 1.35, minWidth: 0, display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#ff9800', color: 'white', padding: '10px 6px 9px', borderRadius: '12px', textDecoration: 'none', cursor: 'pointer' }}>
     <span style={{ fontSize: '18px', lineHeight: '1' }}>🛒</span>
     <span style={{ fontSize: '11px', fontWeight: 'bold', lineHeight: '1', whiteSpace: 'nowrap' }}>Reserve</span>
   </a>
 
-  <button onClick={() => startEdit(p)} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#fff3e0', color: '#e65100', border: 'none', padding: '10px 4px 9px', borderRadius: '12px', cursor: 'pointer' }}>
+  <button onClick={() => startEdit(p)} style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#fff3e0', color: '#e65100', border: 'none', padding: '10px 4px 9px', borderRadius: '12px', cursor: 'pointer' }}>
     <span style={{ fontSize: '18px', lineHeight: '1' }}>✏️</span>
     <span style={{ fontSize: '11px', fontWeight: 'bold', lineHeight: '1', whiteSpace: 'nowrap' }}>Edit</span>
   </button>
 
-  <button onClick={() => deletePost(p.id)} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#ffebee', color: '#c62828', border: 'none', padding: '10px 4px 9px', borderRadius: '12px', cursor: 'pointer' }}>
+  <button onClick={() => deletePost(p.id)} style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#ffebee', color: '#c62828', border: 'none', padding: '10px 4px 9px', borderRadius: '12px', cursor: 'pointer' }}>
     <span style={{ fontSize: '18px', lineHeight: '1' }}>🗑️</span>
     <span style={{ fontSize: '11px', fontWeight: 'bold', lineHeight: '1', whiteSpace: 'nowrap' }}>Delete</span>
   </button>
@@ -280,7 +280,7 @@ const { error } = await supabase.from('products').insert([{
   <div style={{ marginTop: '12px', background: '#e8f5ff', padding: '10px', borderRadius: '10px' }}>
     <p style={{ margin: '0 0 6px', fontSize: '13px', fontWeight: 'bold', color: '#0077cc' }}>💳 Pay via GCash</p>
     {p.gcash_num && (
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
         <span style={{ fontSize: '13px' }}>{p.gcash_num}</span>
         <button onClick={() => { navigator.clipboard.writeText(p.gcash_num); alert('GCash number copied!') }} style={{ background: '#0077cc', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '15px', fontSize: '12px', cursor: 'pointer' }}>📋 Copy</button>
       </div>
