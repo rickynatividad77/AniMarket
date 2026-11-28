@@ -182,3 +182,22 @@
     border-right-color: var(--border);
   }
 }
+
+/* MOBILE FIX - Stack on phone */
+@media (max-width: 768px) {
+  .container, .app, .main, .layout, .content,
+  .main-layout, .app-container, .page {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px !important;
+  }
+
+  .sidebar, .form-section, .list-section,
+  .left-panel, .right-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
