@@ -183,20 +183,28 @@
   }
 }
 
-/* MOBILE FIX - Stack on phone */
+/* MOBILE FIX - FORCE STACK */
 @media (max-width: 768px) {
-  .container, .app, .main, .layout, .content,
-  .main-layout, .app-container, .page {
-    display: flex !important;
-    flex-direction: column !important;
+  body, #root {
+    width: 100% !important;
+    overflow-x: hidden !important;
+  }
+  /* Force ANY 2-column layout to stack */
+  div {
     grid-template-columns: 1fr !important;
+    flex-wrap: wrap !important;
+  }
+  div[style*="flex"] {
+    flex-direction: column !important;
+  }
+  /* Make the main columns full width */
+  div > div {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 10px !important;
+    min-width: 0 !important;
   }
-
-  .sidebar, .form-section, .list-section,
-  .left-panel, .right-panel {
+  /* Header + cards full width */
+  header, section, main, aside {
     width: 100% !important;
     max-width: 100% !important;
   }
