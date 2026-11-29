@@ -165,8 +165,9 @@ export default function App() {
       {view === 'home' && (
         <div className="main-wrap">
           <div style={{ background: 'white', margin: '10px', padding: '16px', borderRadius: '12px' }}>
+            <div style={{ fontWeight: '800', fontSize: '17px' }}>Fresh from Davao Farmers</div>
+<div style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>{user ? `Hello, ${user.name}! 👋` : 'Login to sell & chat'}</div>
             
-            <div style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>{user ? `Hello, ${user.name}! 👋` : 'Login to sell & chat'}</div>
             {!user && <button onClick={() => setShowLogin(true)} style={{ background: GREEN, color: 'white', border: 'none', padding: '8px 14px', borderRadius: '20px', marginTop: '10px', fontWeight: '700' }}>Login / Sign Up →</button>}
           </div>
           <div style={{ padding: '0 10px', fontWeight: '700' }}>🔥 Fresh Today • {filtered.length} listings {activeCat !== 'All' ? `• ${activeCat}` : ''}</div>
