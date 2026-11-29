@@ -21,11 +21,11 @@ export default function App() {
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'))
   const [chats, setChats] = useState(() => JSON.parse(localStorage.getItem('ani_chats') || '[]'))
 
-  useEffect(() => localStorage.setItem('ani_listings', JSON.stringify(listings)), [listings])
-  useEffect(() => localStorage.setItem('ani_cats', JSON.stringify(cats)), [cats])
-  useEffect(() => localStorage.setItem('ani_user', JSON.stringify(user)), [user])
-  useEffect(() => localStorage.setItem('ani_orders', JSON.stringify(orders)), [orders])
-  useEffect(() => localStorage.setItem('ani_chats', JSON.stringify(chats)), [chats])
+  useEffect(() => { safeSave('ani_listings', listings) }, [listings])
+  useEffect(() => { safeSave('ani_cats', cats) }, [cats])
+  useEffect(() => { safeSave('ani_user', user) }, [user])
+  useEffect(() => { safeSave('ani_orders', orders) }, [orders])
+  useEffect(() => { safeSave('ani_chats', chats) }, [chats])
 
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('All')
@@ -56,11 +56,36 @@ export default function App() {
   const requireLogin = () => { if (!user) { setShowLogin(true); return false } return true }
 
   // 2. Photo upload
+    // FIX: Compress photo so it fits in storage - no more blank screen
   const onPhoto = (e) => {
     const file = e.target.files[0]; if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => setForm(f => ({ ...f, img: reader.result }))
-    reader.readAsDataURL(file)
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      const maxSize = 800
+      let w = img.width, h = img.height
+      if (w > h) { if (w > maxSize) { h = h * maxSize / w; w = maxSize } }
+      else { if (h > maxSize) { w = w * maxSize / h; h = maxSize } }
+      const canvas = document.createElement('canvas')
+      canvas.width = w; canvas.height = h
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+      // Compress to JPEG 70% - from 4MB -> ~100KB
+      const compressed = canvas.toDataURL('image/jpeg', 0.7)
+      setForm(f => ({ ...f, img: compressed }))
+      URL.revokeObjectURL(url)
+    }
+    img.src = url
+  }
+
+  const safeSave = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)) }
+    catch (err) {
+      // If still too big, save without photos
+      console.warn('Storage full, saving without photos', err)
+      const noPhoto = Array.isArray(value) ? value.map(v => ({ ...v, img: '' })) : value
+      try { localStorage.setItem(key, JSON.stringify(noPhoto)) } catch (e) {}
+      alert('Photo was too big, saved listing without photo to avoid blank screen.')
+    }
   }
 
   const openAdd = () => {
@@ -90,7 +115,7 @@ export default function App() {
     }
     // FORCE SAVE IMMEDIATELY - don't wait for useEffect
     setListings(updated)
-    localStorage.setItem('ani_listings', JSON.stringify(updated))
+    safeSave('ani_listings', updated)
     setShowForm(false); setEditingId(null)
     // SHOW IT - reset filter so new item is visible
     setActiveCat('All'); setSearch(''); setView('home')
