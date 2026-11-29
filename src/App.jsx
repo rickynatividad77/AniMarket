@@ -144,8 +144,11 @@ const [chatMessages, setChatMessages] = useState([])
   
   const loadChats = async () => {
   if (!user) return
-  const { data } = await supabase.from('chats').select('*').or(`buyer.eq.${user.name},seller.eq.${user.name}`).order('created_at', { ascending: false })
-  if (data) setChats(data)
+  const { data, error } = await supabase.from('chats').select('*').order('created_at', { ascending: false })
+  if (error) { console.log('loadChats error:', error); return }
+  // Filter in JS - safe for names with spaces like "Juan Dela Cruz"
+  const mine = (data || []).filter(c => c.buyer === user.name || c.seller === user.name)
+  setChats(mine)
 }
 useEffect(() => { if (user) loadChats() }, [user])
 
@@ -170,11 +173,12 @@ const startChat = async (item) => {
   const startChat = async (item) => {
   if (!requireLogin()) return
   try {
-    const { data: existing } = await supabase.from('chats').select('*').eq('listing_id', item.id).eq('buyer', user.name).maybeSingle()
+    const { data: all } = await supabase.from('chats').select('*').eq('listing_id', item.id)
+const existing = (all || []).find(c => c.buyer === user.name)
     let chatId = existing?.id
     if (!chatId) {
       const { data: created, error } = await supabase.from('chats').insert([{ listing_id: item.id, listing_title: item.title, seller: item.seller, buyer: user.name, buyer_phone: user.phone, seller_phone: item.phone }]).select().single()
-      if (error) { alert('Chat failed: ' + error.message); return }
+      if (error) { alert('Chat failed: ' + error.message); console.log('CREATE CHAT ERROR:', error); return }
       chatId = created.id
       await supabase.from('messages').insert([{ chat_id: chatId, sender: 'system', text: `Chat about "${item.title}" - ₱${Number(item.price).toLocaleString()}` }])
     }
