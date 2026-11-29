@@ -10,7 +10,8 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'))
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'))
-  const [chats, setChats] = useState(() => JSON.parse(localStorage.getItem('ani_chats') || '[]'))
+  const [chats, setChats] = useState([])
+const [chatMessages, setChatMessages] = useState([])
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('ani_favs') || '[]'))
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('All')
@@ -41,7 +42,7 @@ export default function App() {
   useEffect(() => { loadListings(); loadCats() }, [])
   useEffect(() => { localStorage.setItem('ani_user', JSON.stringify(user)) }, [user])
   useEffect(() => { localStorage.setItem('ani_orders', JSON.stringify(orders)) }, [orders])
-  useEffect(() => { localStorage.setItem('ani_chats', JSON.stringify(chats)) }, [chats])
+  
   useEffect(() => { localStorage.setItem('ani_favs', JSON.stringify(favorites)) }, [favorites])
 
   // --- NEW: LOCATIONS LIST (auto from listings + defaults) ---
@@ -140,18 +141,52 @@ export default function App() {
     await loadCats()
   }
 
-  const startChat = (item) => {
-    if (!requireLogin()) return
-    let chat = chats.find(c => c.listingId === item.id)
-    if (!chat) { chat = { id: Date.now(), listingId: item.id, title: item.title, seller: item.seller, phone: item.phone, payment: item.payment, messages: [{ from: 'system', text: `Chat about "${item.title}" - ₱${item.price}` }] }; setChats([chat, ...chats]) }
-    setActiveChat(chat.id); setView('chat'); setDetail(null)
+  
+  const loadChats = async () => {
+  if (!user) return
+  const { data } = await supabase.from('chats').select('*').or(`buyer.eq.${user.name},seller.eq.${user.name}`).order('created_at', { ascending: false })
+  if (data) setChats(data)
+}
+useEffect(() => { if (user) loadChats() }, [user])
+
+const loadMessages = async (chatId) => {
+  const { data } = await supabase.from('messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true })
+  if (data) setChatMessages(data)
+}
+
+// Realtime: auto-refresh when other person sends
+useEffect(() => {
+  if (!activeChat) return
+  loadMessages(activeChat)
+  const channel = supabase.channel('chat-' + activeChat)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${activeChat}` }, () => loadMessages(activeChat))
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}, [activeChat])
+
+const startChat = async (item) => {
+  if (!requireLogin()) return
+  // Check if chat already exists for this listing + buyer
+  const { data: existing } = await supabase.from('chats').select('*').eq('listing_id', item.id).eq('buyer', user.name).single()
+  let chatId = existing?.id
+  if (!chatId) {
+    const { data: created, error } = await supabase.from('chats').insert([{ listing_id: item.id, listing_title: item.title, seller: item.seller, buyer: user.name, buyer_phone: user.phone, seller_phone: item.phone }]).select().single()
+    if (error) return alert('Chat failed: ' + error.message)
+    chatId = created.id
+    await supabase.from('messages').insert([{ chat_id: chatId, sender: 'system', text: `Chat about "${item.title}" - ₱${Number(item.price).toLocaleString()}` }])
   }
-  const sendChat = () => {
-    if (!chatText.trim() || !activeChat) return
-    setChats(chats.map(c => c.id === activeChat ? { ...c, messages: [...c.messages, { from: user?.name || 'Me', text: chatText }] } : c))
-    setChatText('')
-    setTimeout(() => setChats(prev => prev.map(c => c.id === activeChat ? { ...c, messages: [...c.messages, { from: c.seller, text: 'Hi! Yes available pa. Pwede COD / GCash. Asa location nimo?' }] } : c)), 800)
-  }
+  await loadChats()
+  setActiveChat(chatId); setView('chat'); setDetail(null)
+}
+
+const sendChat = async () => {
+  if (!chatText.trim() || !activeChat) return
+  const { error } = await supabase.from('messages').insert([{ chat_id: activeChat, sender: user?.name || 'Me', text: chatText }])
+  if (error) return alert(error.message)
+  setChatText('')
+  await loadMessages(activeChat)
+}
+
   const placeOrder = (item) => {
     if (!requireLogin()) return
     setOrders([{ id: Date.now(), ...item, buyer: user.name, date: new Date().toLocaleDateString(), status: 'Pending' }, ...orders])
@@ -245,7 +280,7 @@ export default function App() {
         </div>
       )}
       {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px' }}><h3>🛒 My Orders ({orders.length})</h3>{orders.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No orders yet.</div>}{orders.map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px' }}><b>{o.title}</b><div style={{ fontSize: '13px', color: '#666' }}>₱{o.price} • {o.status} • Seller: {o.seller} • {o.phone}</div></div>))}</div>)}
-      {view === 'chat' && !activeChat && (<div className="main-wrap" style={{ padding: '14px' }}><h3>💬 Chats ({chats.length})</h3>{chats.map(c => (<div key={c.id} onClick={() => setActiveChat(c.id)} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', cursor: 'pointer' }}><b>{c.seller} • {c.title}</b><div style={{ fontSize: '13px', color: '#666' }}>{c.messages[c.messages.length - 1]?.text}</div></div>))}</div>)}
+      {view === 'chat' && !activeChat && (<div className="main-wrap" style={{ padding: '14px' }}><h3>💬 Chats ({chats.length})</h3>{chats.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No chats yet. Tap Chat on a listing to start.</div>}{chats.map(c => (<div key={c.id} onClick={() => setActiveChat(c.id)} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', cursor: 'pointer' }}><b>{c.seller === user?.name ? `Buyer: ${c.buyer}` : `Seller: ${c.seller}`} • {c.listing_title}</b><div style={{ fontSize: '13px', color: '#666' }}>📞 {c.seller === user?.name ? c.buyer_phone : c.seller_phone}</div></div>))}</div>)}
       {view === 'chat' && activeChat && (() => { const c = chats.find(x => x.id === activeChat); if (!c) return null; return (<div className="main-wrap" style={{ padding: '14px' }}><button onClick={() => setActiveChat(null)} style={{ background: 'none', border: 'none', fontWeight: '700' }}>← Back</button><div style={{ background: 'white', padding: '12px', borderRadius: '12px', margin: '10px 0' }}><b>{c.seller}</b><div style={{ fontSize: '13px', color: '#666' }}>{c.title} • 📞 {c.phone}</div></div><div style={{ background: 'white', padding: '12px', borderRadius: '12px', minHeight: '200px' }}>{c.messages.map((m, i) => (<div key={i} style={{ textAlign: m.from === 'system' ? 'center' : 'left', marginBottom: '8px' }}><span style={{ display: 'inline-block', background: '#eee', padding: '8px 12px', borderRadius: '16px' }}>{m.text}</span></div>))}</div><div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}><input value={chatText} onChange={e => setChatText(e.target.value)} placeholder="Type message..." style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd' }} /><button onClick={sendChat} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 18px', borderRadius: '20px' }}>Send</button></div></div>) })()}
       {view === 'me' && (<div className="main-wrap" style={{ padding: '14px' }}><div style={{ background: 'white', padding: '20px', borderRadius: '12px', textAlign: 'center' }}>{user ? (<><h3>{user.name}</h3><div style={{ color: '#666' }}>📞 {user.phone}<br />📍 {user.location}</div><button onClick={() => { setUser(null) }} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '12px', fontWeight: '700' }}>Logout</button></>) : (<><p>Login to sell, chat & order</p><button onClick={() => setShowLogin(true)} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '10px', marginTop: '10px' }}>Login</button></>)}</div><div style={{ background: 'white', padding: '16px', borderRadius: '12px', marginTop: '10px', textAlign: 'center' }}><b>❤️ My Favorites ({favorites.length})</b><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>Saved listings show here</div><button onClick={() => { setView('home'); setShowFavsOnly(true) }} style={{ background: GREEN, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700' }}>View Favorites →</button></div></div>)}
       {detail && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 30, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setDetail(null)}><div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}>{detail.img ? <img src={detail.img} style={{ width: '100%', height: '220px', objectFit: 'cover', borderRadius: '12px' }} /> : <div style={{ background: GREEN_LIGHT, fontSize: '64px', textAlign: 'center', padding: '30px', borderRadius: '12px' }}>{detail.emoji}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}><h3>{detail.title}</h3><button onClick={() => setDetail(null)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><div style={{ color: GREEN, fontWeight: '800', fontSize: '22px' }}>₱{Number(detail.price).toLocaleString()}</div><div style={{ marginTop: '12px', fontSize: '14px', lineHeight: '1.8' }}>👤 {detail.seller}<br />📞 {detail.phone}<br />📍 {detail.location}<br />💳 {(detail.payment || []).join(' • ')}</div><div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}><button onClick={() => toggleFav(detail.id)} style={{ background: 'white', border: '1px solid #ddd', padding: '13px', borderRadius: '10px', fontSize: '18px' }}>{favorites.includes(detail.id) ? '❤️' : '🤍'}</button><button onClick={() => shareListing(detail)} style={{ background: 'white', border: '1px solid #ddd', padding: '13px', borderRadius: '10px', fontWeight: '700' }}>🔗 Share</button><button onClick={() => startChat(detail)} style={{ flex: 1, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Chat Seller</button><button onClick={() => placeOrder(detail)} style={{ flex: 1, background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Buy Now</button></div></div></div>)}
