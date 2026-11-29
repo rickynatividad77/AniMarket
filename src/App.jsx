@@ -169,34 +169,34 @@ useEffect(() => {
 
 const startChat = async (item) => {
   if (!requireLogin()) return
-  // Check if chat already exists for this listing + buyer
-  const startChat = async (item) => {
-  if (!requireLogin()) return
   try {
     const { data: all } = await supabase.from('chats').select('*').eq('listing_id', item.id)
-const existing = (all || []).find(c => c.buyer === user.name)
-    let chatId = existing?.id
+    const found = (all || []).find(c => c.buyer === user.name)
+    let chatId = found ? found.id : null
     if (!chatId) {
-      const { data: created, error } = await supabase.from('chats').insert([{ listing_id: item.id, listing_title: item.title, seller: item.seller, buyer: user.name, buyer_phone: user.phone, seller_phone: item.phone }]).select().single()
-      if (error) { alert('Chat failed: ' + error.message); console.log('CREATE CHAT ERROR:', error); return }
+      const { data: created, error } = await supabase.from('chats').insert([{
+        listing_id: item.id,
+        listing_title: item.title,
+        seller: item.seller,
+        buyer: user.name,
+        buyer_phone: user.phone,
+        seller_phone: item.phone
+      }]).select().single()
+      if (error) { alert('Chat failed: ' + error.message); return }
       chatId = created.id
-      await supabase.from('messages').insert([{ chat_id: chatId, sender: 'system', text: `Chat about "${item.title}" - ₱${Number(item.price).toLocaleString()}` }])
+      await supabase.from('messages').insert([{
+        chat_id: chatId,
+        sender: 'system',
+        text: `Chat about "${item.title}" - ₱${Number(item.price).toLocaleString()}`
+      }])
     }
     await loadChats()
-    setActiveChat(chatId); setView('chat'); setDetail(null)
+    setActiveChat(chatId)
+    setView('chat')
+    setDetail(null)
   } catch (e) {
     alert('Chat error: ' + e.message)
   }
-}
-  let chatId = existing?.id
-  if (!chatId) {
-    const { data: created, error } = await supabase.from('chats').insert([{ listing_id: item.id, listing_title: item.title, seller: item.seller, buyer: user.name, buyer_phone: user.phone, seller_phone: item.phone }]).select().single()
-    if (error) return alert('Chat failed: ' + error.message)
-    chatId = created.id
-    await supabase.from('messages').insert([{ chat_id: chatId, sender: 'system', text: `Chat about "${item.title}" - ₱${Number(item.price).toLocaleString()}` }])
-  }
-  await loadChats()
-  setActiveChat(chatId); setView('chat'); setDetail(null)
 }
 
 const sendChat = async () => {
