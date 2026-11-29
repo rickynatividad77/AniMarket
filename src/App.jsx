@@ -167,7 +167,7 @@ export default function App() {
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', background: '#f5f5f5', minHeight: '100vh', paddingBottom: '90px' }}>
-      <style>{`* { box-sizing: border-box; margin: 0; } .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; } @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(4, 1fr); max-width: 1100px; margin: 0 auto; } .main-wrap{ max-width: 1100px; margin: 0 auto; } } .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); position: relative; } .cat-btn { border: none; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; }`}</style>
+      <style>{`* { box-sizing: border-box; margin: 0; } .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; } @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(4, 1fr); max-width: 1100px; margin: 0 auto; } .main-wrap{ max-width: 1100px; margin: 0 auto; } } .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); position: relative; min-width: 0; } .card img { display: block; width: 100%; height: 130px; object-fit: cover; } .cat-btn { border: none; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; }`}</style>
       <div style={{ background: GREEN, padding: '12px', position: 'sticky', top: 0, zIndex: 10 }}>
         <div className="main-wrap">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -234,11 +234,11 @@ export default function App() {
                     <div style={{ fontSize: '11px', color: GREEN }}>📞 {item.phone} • 💳 {(item.payment || []).join(' / ')}</div>
                   </div>
                 </div>
-                <div style={{ padding: '0 10px 10px', display: 'flex', gap: '6px' }}>
-                  <button onClick={() => startChat(item)} style={{ flex: 1, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '9px', borderRadius: '8px', fontWeight: '700' }}>Chat</button>
-                  <button onClick={() => shareListing(item)} style={{ background: 'white', border: '1px solid #ddd', padding: '9px 10px', borderRadius: '8px' }}>🔗</button>
-                  <button onClick={() => placeOrder(item)} disabled={item.sold} style={{ flex: 1, background: item.sold ? '#ccc' : GREEN, color: 'white', border: 'none', padding: '9px', borderRadius: '8px', fontWeight: '700' }}>{item.sold ? 'Sold' : 'Buy Now'}</button>
-                </div>
+                <div style={{ padding: '0 8px 8px', display: 'flex', gap: '4px' }}>
+  <button onClick={() => startChat(item)} style={{ flex: 1, minWidth: 0, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>Chat</button>
+  <button onClick={() => shareListing(item)} style={{ background: 'white', border: '1px solid #ddd', padding: '8px 6px', borderRadius: '8px', fontSize: '12px' }}>🔗</button>
+  <button onClick={() => placeOrder(item)} disabled={item.sold} style={{ flex: 1, minWidth: 0, background: item.sold ? '#ccc' : GREEN, color: 'white', border: 'none', padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', whiteSpace: 'nowrap' }}>{item.sold ? 'Sold' : 'Buy'}</button>
+</div>
               </div>
             ))}
           </div>
