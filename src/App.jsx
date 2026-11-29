@@ -2,19 +2,19 @@ import { useState } from 'react'
 
 export default function App() {
   const [listings, setListings] = useState([
-    { id: 1, title: 'Native Chicken - Manok Bisaya', price: 350, location: 'Davao City', category: 'Poultry', img: '🐔' },
-    { id: 2, title: 'Fresh Tilapia 1kg', price: 180, location: 'Toril, Davao', category: 'Fish', img: '🐟' },
-    { id: 3, title: 'Organic Eggs Tray (30pcs)', price: 240, location: 'Mintal, Davao', category: 'Eggs', img: '🥚' },
-    { id: 4, title: 'Goat - Kanding', price: 8500, location: 'Calinan, Davao', category: 'Livestock', img: '🐐' },
-    // NEW - GRAINS FROM FARMS 🌾
-    { id: 5, title: 'Premium Rice - 25kg Sako', price: 1250, location: 'Bunawan, Davao', category: 'Grains', img: '🌾' },
-    { id: 6, title: 'White Corn - Mais Puti 10kg', price: 450, location: 'Calinan, Davao', category: 'Grains', img: '🌽' },
-    { id: 7, title: 'Brown Rice - Healthy 5kg', price: 380, location: 'Mintal, Davao', category: 'Grains', img: '🍚' },
-    { id: 8, title: 'Palay - Unmilled Rice 50kg', price: 950, location: 'Toril, Davao', category: 'Grains', img: '🌾' },
+    { id: 1, title: 'Native Chicken - Manok Bisaya', price: 350, location: 'Davao City', category: 'Poultry', img: '🐔', sold: false },
+    { id: 2, title: 'Fresh Tilapia 1kg', price: 180, location: 'Toril, Davao', category: 'Fish', img: '🐟', sold: false },
+    { id: 3, title: 'Organic Eggs Tray (30pcs)', price: 240, location: 'Mintal, Davao', category: 'Eggs', img: '🥚', sold: false },
+    { id: 4, title: 'Goat - Kanding', price: 8500, location: 'Calinan, Davao', category: 'Livestock', img: '🐐', sold: false },
+    { id: 5, title: 'Premium Rice - 25kg Sako', price: 1250, location: 'Bunawan, Davao', category: 'Grains', img: '🌾', sold: false },
+    { id: 6, title: 'White Corn - Mais Puti 10kg', price: 450, location: 'Calinan, Davao', category: 'Grains', img: '🌽', sold: false },
+    { id: 7, title: 'Brown Rice - Healthy 5kg', price: 380, location: 'Mintal, Davao', category: 'Grains', img: '🍚', sold: false },
+    { id: 8, title: 'Palay - Unmilled Rice 50kg', price: 950, location: 'Toril, Davao', category: 'Grains', img: '🌾', sold: false },
   ])
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('All')
   const [showForm, setShowForm] = useState(false)
+  const [menuId, setMenuId] = useState(null)
   const [form, setForm] = useState({ title: '', price: '', location: '', category: 'Poultry' })
 
   const filtered = listings.filter(l => {
@@ -25,14 +25,22 @@ export default function App() {
 
   const addListing = () => {
     if (!form.title || !form.price) return alert('Please fill title and price')
-    setListings([{ id: Date.now(), title: form.title, price: Number(form.price), location: form.location || 'Davao City', category: form.category, img: form.category === 'Grains' ? '🌾' : '📦' }, ...listings])
+    setListings([{ id: Date.now(), title: form.title, price: Number(form.price), location: form.location || 'Davao City', category: form.category, img: form.category === 'Grains' ? '🌾' : '📦', sold: false }, ...listings])
     setForm({ title: '', price: '', location: '', category: 'Poultry' })
     setShowForm(false)
     alert('Listing posted! ✅')
   }
 
-  const chatSeller = (item) => {
-    alert(`Chat seller for: ${item.title}\n📍 ${item.location}\nPrice: ₱${item.price}`)
+  // NEW - DELETE & SOLD
+  const deleteListing = (id, title) => {
+    if (confirm(`Delete "${title}"?`)) {
+      setListings(listings.filter(l => l.id !== id))
+      setMenuId(null)
+    }
+  }
+  const toggleSold = (id) => {
+    setListings(listings.map(l => l.id === id ? { ...l, sold: !l.sold } : l))
+    setMenuId(null)
   }
 
   const GREEN = '#15803d'
@@ -45,24 +53,31 @@ export default function App() {
         * { box-sizing: border-box; margin: 0; }
         .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px; width: 100%; }
         @media (min-width: 768px) { .product-grid { grid-template-columns: repeat(4, 1fr); max-width: 1100px; margin: 0 auto; } .main-wrap{ max-width: 1100px; margin: 0 auto; } }
-        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); position: relative; }
         .cat-btn { border: none; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; }
       `}</style>
 
-      {/* HEADER - FIXED CENTER */}
-      <div style={{ background: GREEN, padding: '12px 10px 12px', position: 'sticky', top: 0, zIndex: 10, width: '100%' }}>
-        <div className="main-wrap" style={{ display: 'flex', alignItems: 'center', gap: '8px', width: '100%' }}>
-          <div style={{ color: 'white', fontWeight: '800', fontSize: '18px', whiteSpace: 'nowrap', flexShrink: 0 }}>🐾 AniMarket</div>
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search manok, isda, bugas..."
-            style={{ flex: 1, minWidth: 0, padding: '10px 12px', borderRadius: '20px', border: 'none', outline: 'none', fontSize: '14px' }} />
-          <button onClick={() => alert('Cart is empty 🛒')} style={{ background: 'none', border: 'none', fontSize: '22px', flexShrink: 0 }}>🛒</button>
-        </div>
-        {/* CATEGORIES - NOW WRAPS, NO MORE SCROLL CUT */}
-        <div className="main-wrap" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', width: '100%' }}>
-          {CATS.map(c => (
-            <button key={c} onClick={() => setActiveCat(c)} className="cat-btn"
-              style={{ background: activeCat === c ? 'white' : 'rgba(255,255,255,0.25)', color: activeCat === c ? GREEN : 'white', fontWeight: activeCat === c ? '800' : '400' }}>{c}</button>
-          ))}
+      {/* BALANCED HEADER - Logo row + Search row */}
+      <div style={{ background: GREEN, padding: '12px 12px 12px', position: 'sticky', top: 0, zIndex: 10, width: '100%' }}>
+        <div className="main-wrap">
+          {/* ROW 1: Logo + Cart - Balanced */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+            <div style={{ color: 'white', fontWeight: '800', fontSize: '20px' }}>🐾 AniMarket</div>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <span style={{ fontSize: '18px' }}>🔔</span>
+              <button onClick={() => alert('Cart is empty 🛒')} style={{ background: 'none', border: 'none', fontSize: '22px' }}>🛒</button>
+            </div>
+          </div>
+          {/* ROW 2: Search FULL WIDTH - No more cut */}
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Search manok, isda, bugas, mais..."
+            style={{ width: '100%', padding: '11px 14px', borderRadius: '20px', border: 'none', outline: 'none', fontSize: '14px', marginTop: '10px' }} />
+          {/* ROW 3: Categories - Centered & Wrapped */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', width: '100%', justifyContent: 'center' }}>
+            {CATS.map(c => (
+              <button key={c} onClick={() => setActiveCat(c)} className="cat-btn"
+                style={{ background: activeCat === c ? 'white' : 'rgba(255,255,255,0.25)', color: activeCat === c ? GREEN : 'white', fontWeight: activeCat === c ? '800' : '400' }}>{c}</button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -78,18 +93,30 @@ export default function App() {
         <div style={{ padding: '0 10px', fontWeight: '700', fontSize: '16px' }}>🔥 Fresh Today • {filtered.length} listings {activeCat !== 'All' ? `• ${activeCat}` : ''}</div>
         <div className="product-grid">
           {filtered.map(item => (
-            <div key={item.id} className="card">
+            <div key={item.id} className="card" style={{ opacity: item.sold ? 0.6 : 1 }}>
+              {/* SOLD BADGE */}
+              {item.sold && <div style={{ position: 'absolute', top: '10px', left: '10px', background: '#dc2626', color: 'white', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '800', zIndex: 2 }}>SOLD OUT</div>}
+              {/* ⋮ MENU - DELETE / SOLD */}
+              <button onClick={() => setMenuId(menuId === item.id ? null : item.id)} style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(255,255,255,0.9)', border: 'none', borderRadius: '50%', width: '30px', height: '30px', fontSize: '18px', zIndex: 2 }}>⋮</button>
+              {menuId === item.id && (
+                <div style={{ position: 'absolute', top: '38px', right: '6px', background: 'white', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.2)', zIndex: 5, overflow: 'hidden', width: '150px' }}>
+                  <button onClick={() => toggleSold(item.id)} style={{ display: 'block', width: '100%', padding: '12px', border: 'none', background: 'white', textAlign: 'left', fontSize: '14px' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
+                  <button onClick={() => deleteListing(item.id, item.title)} style={{ display: 'block', width: '100%', padding: '12px', border: 'none', background: 'white', textAlign: 'left', fontSize: '14px', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
+                </div>
+              )}
               <div style={{ background: GREEN_LIGHT, fontSize: '48px', textAlign: 'center', padding: '20px 0' }}>{item.img}</div>
               <div style={{ padding: '10px' }}>
-                <div style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.3', minHeight: '34px' }}>{item.title}</div>
+                <div style={{ fontSize: '13px', fontWeight: '600', lineHeight: '1.3', minHeight: '34px', textDecoration: item.sold ? 'line-through' : 'none' }}>{item.title}</div>
                 <div style={{ color: GREEN, fontWeight: '800', fontSize: '16px', marginTop: '6px' }}>₱{item.price.toLocaleString()}</div>
                 <div style={{ color: '#888', fontSize: '12px', marginTop: '2px' }}>📍 {item.location} • {item.category}</div>
-                <button onClick={() => chatSeller(item)} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '9px', borderRadius: '8px', marginTop: '8px', fontWeight: '700', fontSize: '13px' }}>Chat Seller</button>
+                {item.sold
+                  ? <button disabled style={{ width: '100%', background: '#ccc', color: 'white', border: 'none', padding: '9px', borderRadius: '8px', marginTop: '8px', fontWeight: '700', fontSize: '13px' }}>Sold Out</button>
+                  : <button onClick={() => alert(`Chat seller for: ${item.title}`)} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '9px', borderRadius: '8px', marginTop: '8px', fontWeight: '700', fontSize: '13px' }}>Chat Seller</button>
+                }
               </div>
             </div>
           ))}
         </div>
-        {filtered.length === 0 && <div style={{ textAlign: 'center', padding: '30px', color: '#888' }}>No listings for "{activeCat}" yet.</div>}
       </div>
 
       {showForm && (
@@ -99,9 +126,9 @@ export default function App() {
               <b style={{ fontSize: '18px' }}>Sell Your Product</b>
               <button onClick={() => setShowForm(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button>
             </div>
-            <input placeholder="Product name - e.g. Rice 25kg" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '14px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box' }} />
-            <input placeholder="Price in ₱" type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box' }} />
-            <input placeholder="Location - e.g. Toril, Davao" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd', boxSizing: 'border-box' }} />
+            <input placeholder="Product name - e.g. Rice 25kg" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '14px', borderRadius: '10px', border: '1px solid #ddd' }} />
+            <input placeholder="Price in ₱" type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} />
+            <input placeholder="Location - e.g. Toril, Davao" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} />
             <select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }}>
               <option>Poultry</option><option>Fish</option><option>Eggs</option><option>Livestock</option><option>Grains</option><option>Feeds</option>
             </select>
