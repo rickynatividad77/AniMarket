@@ -80,14 +80,21 @@ export default function App() {
   const saveListing = () => {
     if (!form.title || !form.price) return alert('Fill title and price')
     if (!form.phone) return alert('Add contact number')
+    let updated
     if (editingId) {
-      setListings(listings.map(l => l.id === editingId ? { ...l, ...form, price: Number(form.price) } : l))
+      updated = listings.map(l => l.id === editingId ? { ...l, ...form, price: Number(form.price) } : l)
       alert('Listing updated! ✅')
     } else {
-      setListings([{ id: Date.now(), ...form, price: Number(form.price), sold: false, seller: user?.name || 'Seller' }, ...listings])
+      updated = [{ id: Date.now(), ...form, price: Number(form.price), sold: false, seller: user?.name || 'Seller' }, ...listings]
       alert('Listing posted! ✅')
     }
+    // FORCE SAVE IMMEDIATELY - don't wait for useEffect
+    setListings(updated)
+    localStorage.setItem('ani_listings', JSON.stringify(updated))
     setShowForm(false); setEditingId(null)
+    // SHOW IT - reset filter so new item is visible
+    setActiveCat('All'); setSearch(''); setView('home')
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 200)
   }
 
   const deleteListing = (id, title) => { if (confirm(`Delete "${title}"?`)) setListings(listings.filter(l => l.id !== id)); setMenuId(null) }
@@ -167,14 +174,18 @@ export default function App() {
             {filtered.map(item => (
               <div key={item.id} className="card" style={{ opacity: item.sold ? 0.6 : 1 }}>
                 {item.sold && <div style={{ position: 'absolute', top: '10px', left: '10px', background: '#dc2626', color: 'white', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '800', zIndex: 2 }}>SOLD OUT</div>}
-                <button onClick={() => setMenuId(menuId === item.id ? null : item.id)} style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(255,255,255,0.95)', border: 'none', borderRadius: '50%', width: '30px', height: '30px', zIndex: 2 }}>⋮</button>
-                {menuId === item.id && (
-                  <div style={{ position: 'absolute', top: '38px', right: '6px', background: 'white', borderRadius: '10px', boxShadow: '0 4px 16px rgba(0,0,0,0.2)', zIndex: 5, width: '160px', overflow: 'hidden' }}>
-                    <button onClick={() => openEdit(item)} style={{ display: 'block', width: '100%', padding: '12px', border: 'none', background: 'white', textAlign: 'left' }}>✏️ Edit Listing</button>
-                    <button onClick={() => toggleSold(item.id)} style={{ display: 'block', width: '100%', padding: '12px', border: 'none', background: 'white', textAlign: 'left', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark Available' : '🏷️ Mark as Sold'}</button>
-                    <button onClick={() => deleteListing(item.id, item.title)} style={{ display: 'block', width: '100%', padding: '12px', border: 'none', background: 'white', textAlign: 'left', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete</button>
-                  </div>
-                )}
+                <button onClick={() => setMenuId(item.id)} style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(255,255,255,0.95)', border: 'none', borderRadius: '50%', width: '30px', height: '30px', zIndex: 2, fontSize: '18px' }}>⋮</button>
+{menuId === item.id && (
+  <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', overflow: 'hidden', textAlign: 'center', padding: '8px' }}>
+      <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
+      <button onClick={() => openEdit(item)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', fontSize: '15px', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
+      <button onClick={() => toggleSold(item.id)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', fontSize: '15px', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
+      <button onClick={() => deleteListing(item.id, item.title)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', fontSize: '15px', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
+      <button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', textAlign: 'center', fontSize: '15px', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
+    </div>
+  </div>
+)}
                 <div onClick={() => setDetail(item)} style={{ cursor: 'pointer' }}>
                   {item.img ? <img src={item.img} style={{ width: '100%', height: '120px', objectFit: 'cover' }} alt="" /> : <div style={{ background: GREEN_LIGHT, fontSize: '48px', textAlign: 'center', padding: '20px 0' }}>{item.emoji}</div>}
                   <div style={{ padding: '10px' }}>
