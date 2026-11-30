@@ -168,7 +168,9 @@ useEffect(() => {
 }, [activeChat])
 
 const startChat = async (item) => {
-  if (!requireLogin()) return
+  console.log("1 - CHAT CLICKED, item:", item);
+  if (!requireLogin()) { console.log("2 - BLOCKED BY LOGIN"); return; }
+  console.log("3 - PASSED LOGIN, user:", user);
   try {
     const { data: all } = await supabase.from('chats').select('*').eq('listing_id', item.id)
     const found = (all || []).find(c => c.buyer === user.name)
