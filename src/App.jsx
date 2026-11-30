@@ -142,14 +142,12 @@ const [chatMessages, setChatMessages] = useState([])
   }
 
   
-  const loadChats = async () => {
+ const loadChats = async () => {
   if (!user) return
-  const { data, error } = await supabase.from('chats').select('*').order('created_at', { ascending: false })
-  if (error) { console.log('loadChats error:', error); return }
-  // Filter in JS - safe for names with spaces like "Juan Dela Cruz"
-  const mine = (data || []).filter(c => c.buyer === user.name || c.seller === user.name)
-  setChats(mine)
+  const { data } = await supabase.from('chats').select('*').or(`buyer.eq.${user.name},seller.eq.${user.name}`).order('created_at', { ascending: false })
+  setChats(data || [])
 }
+
 useEffect(() => { if (user) loadChats() }, [user])
 
 const loadMessages = async (chatId) => {
@@ -168,12 +166,10 @@ useEffect(() => {
 }, [activeChat])
 
 const startChat = async (item) => {
-  console.log("1 - CHAT CLICKED, item:", item);
-  if (!requireLogin()) { console.log("2 - BLOCKED BY LOGIN"); return; }
-  console.log("3 - PASSED LOGIN, user:", user);
+  if (!requireLogin()) return
   try {
     const { data: all } = await supabase.from('chats').select('*').eq('listing_id', item.id)
-    const found = (all || []).find(c => c.buyer === user.name)
+    const found = (all || []).find(c => c.buyer === user.name || c.seller === user.name)
     let chatId = found ? found.id : null
     if (!chatId) {
       const { data: created, error } = await supabase.from('chats').insert([{
