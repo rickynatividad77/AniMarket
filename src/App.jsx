@@ -145,6 +145,7 @@ const [chatMessages, setChatMessages] = useState([])
  const loadChats = async () => {
   if (!user) return
   const { data } = await supabase.from('chats').select('*').or(`buyer.eq.${user.name},seller.eq.${user.name}`).order('created_at', { ascending: false })
+  console.log("LOADCHATS FOR:", user.name, "GOT:", data) // <-- ADD THIS
   setChats(data || [])
 }
 
