@@ -95,11 +95,27 @@ const [chatMessages, setChatMessages] = useState([])
     setForm({ title: '', price: '', location: user?.location || '', category: cats[0] || 'Poultry', phone: user?.phone || '', payment: ['COD'], img: '', emoji: '📦' })
     setShowForm(true)
   }
+  
   const openEdit = (item) => {
-    setEditingId(item.id)
-    setForm({ title: item.title, price: item.price, location: item.location, category: item.category, phone: item.phone || '', payment: item.payment || ['COD'], img: item.img || '', emoji: item.emoji || '📦' })
-    setMenuId(null); setShowForm(true)
+  if (item.seller !== user?.name) {
+    alert('You can only edit your own listing.');
+    setMenuId(null);
+    return;
   }
+  setEditingId(item.id);
+  setForm({
+    title: item.title,
+    price: item.price,
+    location: item.location,
+    category: item.category,
+    phone: item.phone || '',
+    payment: item.payment || ['COD'],
+    img: item.img || '',
+    emoji: item.emoji || '📦'
+  });
+  setMenuId(null);
+  setShowForm(true);
+};
 
   const saveListing = async () => {
     if (!form.title || !form.price) return alert('Fill title and price')
@@ -119,15 +135,31 @@ const [chatMessages, setChatMessages] = useState([])
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  
   const deleteListing = async (id, title) => {
-    if (!confirm(`Delete "${title}"?`)) return
-    await supabase.from('listings').delete().eq('id', id)
-    setMenuId(null); await loadListings()
+  const target = listings.find(x => x.id === id);
+  if (!target || target.seller !== user?.name) {
+    alert('You can only delete your own listing.');
+    setMenuId(null);
+    return;
   }
-  const toggleSold = async (id, currentSold) => {
-    await supabase.from('listings').update({ sold: !currentSold }).eq('id', id)
-    setMenuId(null); await loadListings()
+  if (!confirm(`Delete "${title}"?`)) return;
+  await supabase.from('listings').delete().eq('id', id);
+  setMenuId(null);
+  await loadListings();
+};
+
+ const toggleSold = async (id, currentSold) => {
+  const target = listings.find(x => x.id === id);
+  if (!target || target.seller !== user?.name) {
+    alert('You can only change your own listing.');
+    setMenuId(null);
+    return;
   }
+  await supabase.from('listings').update({ sold: !currentSold }).eq('id', id);
+  setMenuId(null);
+  await loadListings();
+};
 
   const addCat = async () => {
     if (!newCat.trim()) return
@@ -279,13 +311,20 @@ const sendChat = async () => {
                 {menuId === item.id && (
                   <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
                     <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', padding: '8px', textAlign: 'center' }}>
-                      <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
-                      <button onClick={() => { setMenuId(null); shareListing(item) }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>🔗 Share Listing</button>
-                      <button onClick={() => openEdit(item)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
-                      <button onClick={() => toggleSold(item.id, item.sold)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
-                      <button onClick={() => deleteListing(item.id, item.title)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
-                      <button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
-                    </div>
+                     <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
+<button onClick={() => { setMenuId(null); shareListing(item) }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>🔗 Share Listing</button>
+
+{item.seller === user?.name && (
+  <>
+  
+    <button onClick={() => openEdit(item)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
+    <button onClick={() => toggleSold(item.id, item.sold)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
+    <button onClick={() => deleteListing(item.id, item.title)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
+  </>
+)}
+
+<button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
+</div>
                   </div>
                 )}
                 <div onClick={() => setDetail(item)} style={{ cursor: 'pointer' }}>
