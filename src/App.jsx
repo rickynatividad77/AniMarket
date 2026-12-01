@@ -308,6 +308,7 @@ const sendChat = async () => {
         </div>
       )}
       {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px' }}><h3>🛒 My Orders ({orders.length})</h3>{orders.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No orders yet.</div>}{orders.map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px' }}><b>{o.title}</b><div style={{ fontSize: '13px', color: '#666' }}>₱{o.price} • {o.status} • Seller: {o.seller} • {o.phone}</div></div>))}</div>)}
+      {view === 'chat' && !activeChat && (<div className="main-wrap" style={{ padding: '14px' }}><h3>💬 My Chats ({chats.length})</h3>{chats.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No chats yet.<br/>Tap Chat on a listing to start.</div>}{chats.map(c => (<div key={c.id} onClick={() => setActiveChat(c.id)} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', cursor: 'pointer' }}><b>{c.title || c.listing_title || 'Listing'}</b><div style={{ fontSize: '13px', color: '#666' }}>{user && user.name === c.seller ? 'Buyer: ' + c.buyer : 'Seller: ' + c.seller} • Tap to open →</div></div>))}</div>)}
       {view === 'chat' && activeChat && (() => {
   const c = chats.find(x => x.id === activeChat)
 if (!c) {
