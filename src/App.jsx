@@ -348,7 +348,7 @@ if (!c) {
         <button onClick={() => { setView('home'); setActiveChat(null); setShowFavsOnly(false) }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'home' ? GREEN : '#333' }}>🏠<br />Home</button>
         <button onClick={() => setView('orders')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'orders' ? GREEN : '#333' }}>🛒<br />Orders</button>
         <button onClick={openAdd} style={{ background: GREEN, color: 'white', border: 'none', width: '52px', height: '52px', borderRadius: '50%', fontSize: '24px', marginTop: '-28px' }}>+</button>
-        <button onClick={() => { setView('chat'); setActiveChat(null) }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'chat' ? GREEN : '#333' }}>💬<br />Chat</button>
+        <button onClick={() => { setView('chat'); setActiveChat(null); loadChats() }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'chat' ? GREEN : '#333' }}>💬<br />Chat</button>
         <button onClick={() => setView('me')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'me' ? GREEN : '#333' }}>👤<br />Me</button>
       </div>
     </div>
