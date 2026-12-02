@@ -32,8 +32,9 @@ const [myId] = useState(() => {
   const [orders, setOrders] = useState([]);
 
 const fetchOrders = async () => {
-  const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
-  if (data) setOrders(data);
+  const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+  if (error) { console.log('ORDERS ERROR:', error.message); setOrders([]); return; }
+  setOrders(data || []);
 };
 useEffect(() => { fetchOrders(); }, []);
 
@@ -436,7 +437,7 @@ const sendChat = async () => {
           </div>
         </div>
       )}
-      {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px', paddingBottom: '100px' }}><h3>🛒 My Deals ({orders.length})</h3><p style={{ color: '#666', fontSize: '13px' }}>Reserved = naghulat pa ug meet-up. Done = nakuha na.</p>{orders.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>Wala pa kay gi-reserve.<br/>Tap Paliton sa usa ka post.</div>}{orders.map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', borderLeft: `5px solid ${o.status === 'Reserved' ? '#ff9800' : GREEN}` }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{o.title}</b><span style={{ background: '#fff3e0', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '800' }}>{o.status}</span></div><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>₱{o.price} • Seller: {o.seller}</div><div style={{ fontSize: '13px', marginTop: '4px' }}>📞 {o.phone || o.seller_phone || 'No phone'} — tawag lang kung dili mo-reply</div></div>))}</div>)}
+      {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px', paddingBottom: '100px' }}><h3>🛒 My Deals ({(orders || []).length})</h3><p style={{ color: '#666', fontSize: '13px' }}>Reserved = naghulat pa ug meet-up. Done = nakuha na.</p>{(orders || []).length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>Wala pa kay gi-reserve.<br/>Tap Paliton sa usa ka post.</div>}{(orders || []).map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', borderLeft: `5px solid ${o.status === 'Reserved' ? '#ff9800' : GREEN}` }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{o.title}</b><span style={{ background: '#fff3e0', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '800' }}>{o.status}</span></div><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>₱{o.price} • Seller: {o.seller}</div><div style={{ fontSize: '13px', marginTop: '4px' }}>📞 {o.phone || o.seller_phone || 'No phone'} — tawag lang kung dili mo-reply</div></div>))}</div>)}
       {view === 'chat' && !activeChat && (<div className="main-wrap" style={{ padding: '14px' }}><h3>💬 My Chats ({chats.length})</h3>{chats.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No chats yet.<br/>Tap Chat on a listing to start.</div>}{chats.map(c => (<div key={c.id} onClick={() => setActiveChat(c.id)} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', cursor: 'pointer' }}><b>{c.title || c.listing_title || 'Listing'}</b><div style={{ fontSize: '13px', color: '#666' }}>{user && user.name === c.seller ? 'Buyer: ' + c.buyer : 'Seller: ' + c.seller} • Tap to open →</div></div>))}</div>)}
       {view === 'chat' && activeChat && (() => {
   const c = chats.find(x => x.id === activeChat)
