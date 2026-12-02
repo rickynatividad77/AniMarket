@@ -44,34 +44,10 @@ const fetchOrders = async () => {
 };
 useEffect(() => { fetchOrders(); }, []);
 
-// ✅ PALITON = Reserve + auto-message + open chat
-const handleReserve = async (item) => {
-  if (!window.confirm(`Paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()} gikan kang ${item.seller}?`)) return;
-  const { error } = await supabase.from('orders').insert([{
-    listing_id: Number(item.id),
-    title: item.title,
-    price: Number(item.price),
-    seller: item.seller,
-    seller_phone: item.phone,
-    buyer_id: myId,
-    status: 'Reserved'
-  }]);
-  if (error) { alert('Reserve failed: ' + error.message); return; }
-  // Auto-message in chat so farmer sees it
-  await supabase.from('messages').insert([{
-    chat_id: Number(item.id),
-    sender: myId,
-    text: `Hi ${item.seller}! Gusto nako paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()}. Palihug reserve para sa akoa. Salamat! 🙏`
-  }]);
-  fetchOrders();
-  setOpenChatId(item.id);
-};
+
 
 const isReserved = (id) => orders.some(o => Number(o.listing_id) === Number(id) && o.status === 'Reserved');
-  let id = localStorage.getItem('animarket_my_id');
-  if (!id) { id = 'user_' + Math.random().toString(36).slice(2, 8); localStorage.setItem('animarket_my_id', id); }
-  return id;
-});
+  
 
 // ✅ REALTIME - fetch + listen for new messages for this listing
 useEffect(() => {
