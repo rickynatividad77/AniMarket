@@ -344,7 +344,7 @@ const sendChat = async () => {
           </div>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Search manok, isda, bugas, mais..." style={{ width: '100%', padding: '11px 14px', borderRadius: '20px', border: 'none', outline: 'none', marginTop: '10px' }} />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px', justifyContent: 'center' }}>
-            <button onClick={() => setActiveCat('All')} className="cat-btn" style={{ background: activeCat === 'All' ? 'white' : 'rgba(255,255,255,0.25)', color: activeCat === 'All' ? GREEN : 'white', fontWeight: '800' }}>All</button>
+            
             {cats.map(c => <button key={c} onClick={() => setActiveCat(c)} className="cat-btn" style={{ background: activeCat === c ? 'white' : 'rgba(255,255,255,0.25)', color: activeCat === c ? GREEN : 'white' }}>{c}</button>)}
           </div>
         </div>
