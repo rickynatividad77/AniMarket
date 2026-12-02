@@ -378,30 +378,22 @@ const sendChat = async () => {
                 {item.sold && <div style={{ position: 'absolute', top: '10px', left: '10px', background: '#dc2626', color: 'white', padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '800', zIndex: 2 }}>SOLD OUT</div>}
                 <button onClick={() => toggleFav(item.id)} style={{ position: 'absolute', top: '6px', left: '6px', background: 'rgba(255,255,255,0.95)', border: 'none', borderRadius: '50%', width: '32px', height: '32px', zIndex: 2, fontSize: '16px' }}>{favorites.includes(item.id) ? '❤️' : '🤍'}</button>
                 <button onClick={(e) => { e.stopPropagation(); setMenuId(item.id);}} style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(255,255,255,0.95)', border: 'none', borderRadius: '50%', width: '30px', height: '30px', zIndex: 2 }}>⋮</button>
+                
                 {menuId === item.id && (
-                  <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-                    <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', padding: '8px', textAlign: 'center' }}>
-                     <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
-
-
-{item.seller === user?.name && (
-  <>
-  
-    {item.seller === user?.name && (
-  <>
-    <button onClick={() => { setMenuId(null); openEdit(item); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
-    <button onClick={() => { setMenuId(null); toggleSold(item.id, item.sold); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
-    <button onClick={() => { setMenuId(null); deleteListing(item.id, item.title); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
-  </>
+  <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', padding: '8px', textAlign: 'center' }}>
+      <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
+      {item.seller === user?.name && (
+        <>
+          <button onClick={() => { setMenuId(null); openEdit(item); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
+          <button onClick={() => { setMenuId(null); toggleSold(item.id, item.sold); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>{item.sold ? '✅ Mark as Available' : '🏷️ Mark as Sold'}</button>
+          <button onClick={() => { setMenuId(null); deleteListing(item.id, item.title); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', color: '#dc2626', borderTop: '1px solid #eee' }}>🗑️ Delete Listing</button>
+        </>
+      )}
+      <button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
+    </div>
+  </div>
 )}
-<button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
-  </>
-)}
-
-<button onClick={() => setMenuId(null)} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: '#f3f4f6', fontWeight: '700', marginTop: '8px', borderRadius: '10px' }}>Cancel</button>
-</div>
-                  </div>
-                )}
 
               
 
