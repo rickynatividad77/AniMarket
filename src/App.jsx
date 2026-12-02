@@ -11,7 +11,7 @@ export default function App() {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'))
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'))
   const [chats, setChats] = useState([])
-const [chatMessages, setChatMessages] = useState([])
+
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('ani_favs') || '[]'))
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('All')
@@ -24,8 +24,39 @@ const [chatMessages, setChatMessages] = useState([])
   const [menuId, setMenuId] = useState(null)
   const [detail, setDetail] = useState(null)
   const [activeChat, setActiveChat] = useState(null)
+  
   const [openChatId, setOpenChatId] = useState(null);
-  const [chatInput, setChatInput] = useState('');
+const [chatMessages, setChatMessages] = useState([]);
+const [chatInput, setChatInput] = useState('');
+const [myId] = useState(() => {
+  let id = localStorage.getItem('animarket_my_id');
+  if (!id) { id = 'user_' + Math.random().toString(36).slice(2, 8); localStorage.setItem('animarket_my_id', id); }
+  return id;
+});
+
+// ✅ REALTIME - fetch + listen for new messages for this listing
+useEffect(() => {
+  if (!openChatId) return;
+  const load = async () => {
+    const { data } = await supabase.from('messages').select('*').eq('listing_id', openChatId).order('created_at', { ascending: true });
+    if (data) setChatMessages(data);
+  };
+  load();
+  const channel = supabase.channel('chat-' + openChatId)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `listing_id=eq.${openChatId}` }, (payload) => {
+      setChatMessages(prev => [...prev, payload.new]);
+    })
+    .subscribe();
+  return () => { supabase.removeChannel(channel); };
+}, [openChatId]);
+
+const sendMessage = async () => {
+  if (!chatInput.trim() || !openChatId) return;
+  const txt = chatInput; setChatInput('');
+  await supabase.from('messages').insert([{ listing_id: openChatId, sender: myId, text: txt }]);
+};
+
+  
   const [chatText, setChatText] = useState('')
   const [newCat, setNewCat] = useState('')
   const [loginForm, setLoginForm] = useState({ name: '', phone: '', location: 'Davao City' })
@@ -417,27 +448,26 @@ if (!c) {
   <div style={{ background: 'white', padding: '12px', borderRadius: '12px', fontSize: '13px', color: '#555', textAlign: 'center' }}>
     Say hi to {chatItem.seller}! 👋<br/>Ask if it's still available.
   </div>
-  {(chatMessages[openChatId] || []).map((m, idx) => (
-    <div key={idx} style={{ alignSelf: m.from === 'me' ? 'flex-end' : 'flex-start', background: m.from === 'me' ? GREEN : 'white', color: m.from === 'me' ? 'white' : '#333', padding: '10px 14px', borderRadius: '16px', maxWidth: '80%', fontSize: '14px' }}>
-      {m.text}
-    </div>
-  ))}
+  
+  {chatMessages.map((m) => (
+  <div key={m.id} style={{ alignSelf: m.sender === myId ? 'flex-end' : 'flex-start', background: m.sender === myId ? GREEN : 'white', color: m.sender === myId ? 'white' : '#333', padding: '10px 14px', borderRadius: '16px', maxWidth: '80%', fontSize: '14px' }}>
+    {m.text}
+  </div>
+))}
+
 </div>
 
 {/* Input - WIRED */}
 <div style={{ display: 'flex', gap: '8px', padding: '10px', borderTop: '1px solid #eee', paddingBottom: '20px' }}>
-  <input 
-    value={chatInput}
-    onChange={e => setChatInput(e.target.value)}
-    onKeyDown={e => { if (e.key === 'Enter' && chatInput.trim()) { 
-      const txt = chatInput; setChatInput('');
-      setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: txt, from: 'me' }] }));
-      setTimeout(() => setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: `Hi! Yes, ${chatItem.title} is still available. 😊`, from: 'seller' }] })), 1000);
-    }}}
-    placeholder={`Message ${chatItem.seller}...`} 
-    style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd', outline: 'none' }} 
-  />
-  <button onClick={() => { if (!chatInput.trim()) return; const txt = chatInput; setChatInput(''); setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: txt, from: 'me' }] })); setTimeout(() => setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: `Hi! Yes, ${chatItem.title} is still available. 😊`, from: 'seller' }] })), 1000); }} style={{ background: GREEN, color: 'white', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '18px' }}>➤</button>
+  <input
+  value={chatInput}
+  onChange={e => setChatInput(e.target.value)}
+  onKeyDown={e => { if (e.key === 'Enter') sendMessage(); }}
+  placeholder={`Message ${chatItem.seller}...`}
+  style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd', outline: 'none' }}
+/>
+<button onClick={sendMessage} style={{ background: GREEN, color: 'white', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '18px' }}>➤</button>
+
 </div>
       </div>
     </div>
