@@ -24,6 +24,7 @@ const [chatMessages, setChatMessages] = useState([])
   const [menuId, setMenuId] = useState(null)
   const [detail, setDetail] = useState(null)
   const [activeChat, setActiveChat] = useState(null)
+  const [openChatId, setOpenChatId] = useState(null);
   const [chatText, setChatText] = useState('')
   const [newCat, setNewCat] = useState('')
   const [loginForm, setLoginForm] = useState({ name: '', phone: '', location: 'Davao City' })
@@ -388,7 +389,19 @@ if (!c) {
         <button onClick={() => { setView('home'); setActiveChat(null); setShowFavsOnly(false) }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'home' ? GREEN : '#333' }}>🏠<br />Home</button>
         <button onClick={() => setView('orders')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'orders' ? GREEN : '#333' }}>🛒<br />Orders</button>
         <button onClick={openAdd} style={{ background: GREEN, color: 'white', border: 'none', width: '52px', height: '52px', borderRadius: '50%', fontSize: '24px', marginTop: '-28px' }}>+</button>
-        <button onClick={() => { setView('chat'); setActiveChat(null); loadChats() }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'chat' ? GREEN : '#333' }}>💬<br />Chat</button>
+        {openChatId === item.id && (
+  <div style={{ background: '#f8fafc', borderTop: '1px solid #eee', padding: '12px', marginTop: '10px', borderRadius: '10px' }}>
+    <div style={{ fontWeight: '700', fontSize: '13px', marginBottom: '8px' }}>💬 Chat about {item.title}</div>
+    <div style={{ maxHeight: '180px', overflowY: 'auto', marginBottom: '8px' }}>
+      <div style={{ color: '#888', fontSize: '13px', textAlign: 'center', padding: '10px' }}>Messages for this post will show here</div>
+    </div>
+    <div style={{ display: 'flex', gap: '6px' }}>
+      <input value={chatInput} onChange={e => setChatInput(e.target.value)} placeholder={`Message ${item.seller}...`} style={{ flex: 1, padding: '10px', borderRadius: '20px', border: '1px solid #ddd' }} />
+      <button onClick={() => sendMessage(item)} style={{ background: GREEN, color: 'white', border: 'none', padding: '10px 14px', borderRadius: '20px' }}>Send</button>
+    </div>
+  </div>
+)}
+        <button onClick={() => { setOpenChatId(openChatId === item.id ? null : item.id); loadChatsForListing(item) }}>💬 Chat</button>
         <button onClick={() => setView('me')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'me' ? GREEN : '#333' }}>👤<br />Me</button>
       </div>
     </div>
