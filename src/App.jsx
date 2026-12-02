@@ -29,7 +29,13 @@ export default function App() {
 const [chatMessages, setChatMessages] = useState([]);
 const [chatInput, setChatInput] = useState('');
 const [myId] = useState(() => {
-  const [orders, setOrders] = useState([]);
+  let id = localStorage.getItem('ani_my_id');
+  if (!id) {
+    id = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    localStorage.setItem('ani_my_id', id);
+  }
+  return id;
+});
 
 const fetchOrders = async () => {
   const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
