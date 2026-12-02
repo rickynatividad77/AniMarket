@@ -329,12 +329,7 @@ const sendChat = async () => {
                   </div>
                 )}
 
-                {openChatId === item.id && (
-  <div style={{ background: '#f8fafc', padding: '12px', margin: '10px', borderRadius: '10px' }} onClick={e => e.stopPropagation()}>
-    <div style={{ fontWeight: '700', fontSize: '13px', marginBottom: '8px' }}>💬 Chat about {item.title}</div>
-    <div style={{ color: '#888', fontSize: '13px', textAlign: 'center', padding: '10px' }}>Messages for this post will show here</div>
-  </div>
-)}
+              
 
                 <div onClick={() => setDetail(item)} style={{ cursor: 'pointer' }}>
                   {item.img ? <img src={item.img} style={{ width: '100%', height: '120px', objectFit: 'cover' }} /> : <div style={{ background: GREEN_LIGHT, fontSize: '48px', textAlign: 'center', padding: '20px 0' }}>{item.emoji}</div>}
@@ -394,6 +389,45 @@ if (!c) {
       {showCats && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}><div style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>Manage Categories</b><button onClick={() => setShowCats(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}><input value={newCat} onChange={e => setNewCat(e.target.value)} placeholder="New category" style={{ flex: 1, padding: '12px', borderRadius: '10px', border: '1px solid #ddd' }} /><button onClick={addCat} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 16px', borderRadius: '10px' }}>Add</button></div>{cats.map(c => (<div key={c} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderBottom: '1px solid #eee' }}><span>🏷️ {c}</span><button onClick={() => removeCat(c)} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '6px 12px', borderRadius: '8px' }}>Remove</button></div>))}</div></div>)}
       {showForm && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}><div style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px', maxHeight: '92vh', overflowY: 'auto' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{editingId ? '✏️ Edit Listing' : 'Sell Your Product'}</b><button onClick={() => setShowForm(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><label style={{ display: 'block', marginTop: '14px', background: '#f8fafc', border: '2px dashed #ccc', borderRadius: '12px', padding: '14px', textAlign: 'center' }}>{form.img ? <img src={form.img} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '10px' }} /> : <div style={{ fontSize: '32px' }}>📷</div>}<div style={{ fontSize: '13px', color: '#666' }}>{form.img ? 'Tap to change photo' : 'Tap to Upload Photo'}</div><input type="file" accept="image/*" onChange={onPhoto} style={{ display: 'none' }} /></label><input placeholder="Product name *" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Price *" type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Location (e.g. Toril, Calinan)" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }}>{cats.map(c => <option key={c}>{c}</option>)}</select><div style={{ fontWeight: '700', marginTop: '14px' }}>📞 Contact</div><input placeholder="Phone *" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '8px', borderRadius: '10px', border: '1px solid #ddd' }} /><div style={{ fontWeight: '700', marginTop: '14px' }}>💳 Payment</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>{['COD','GCash','Bank Transfer','Cash on Pickup'].map(p => (<button key={p} type="button" onClick={() => togglePayment(p)} style={{ padding: '8px 14px', borderRadius: '20px', border: form.payment.includes(p) ? `2px solid ${GREEN}` : '1px solid #ddd', background: form.payment.includes(p) ? GREEN_LIGHT : 'white' }}>{form.payment.includes(p) ? '✓ ' : ''}{p}</button>))}</div><button onClick={saveListing} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '14px', borderRadius: '10px', marginTop: '16px', fontWeight: '800' }}>{editingId ? 'Save Changes →' : 'Post Listing →'}</button></div></div>)}
       
+      {/* ✅ SHOPEE-STYLE CHAT WINDOW */}
+{openChatId && (() => {
+  const chatItem = filtered.find(i => i.id === openChatId);
+  if (!chatItem) return null;
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'flex-end' }} onClick={() => setOpenChatId(null)}>
+      <div style={{ background: 'white', width: '100%', height: '85%', borderRadius: '20px 20px 0 0', display: 'flex', flexDirection: 'column', overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+        
+        {/* Header - like Shopee */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', borderBottom: '1px solid #eee' }}>
+          <button onClick={() => setOpenChatId(null)} style={{ border: 'none', background: 'none', fontSize: '22px' }}>←</button>
+          {chatItem.img ? <img src={chatItem.img} style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '8px' }} /> : <div style={{ width: '44px', height: '44px', background: GREEN_LIGHT, borderRadius: '8px', textAlign: 'center', fontSize: '24px' }}>{chatItem.emoji}</div>}
+          <div style={{ flex: 1 }}>
+            <div style={{ fontWeight: '800', fontSize: '14px' }}>{chatItem.seller} • {chatItem.title}</div>
+            <div style={{ color: GREEN, fontWeight: '800', fontSize: '13px' }}>₱{Number(chatItem.price).toLocaleString()} • {chatItem.location}</div>
+          </div>
+          <button onClick={() => setOpenChatId(null)} style={{ border: 'none', background: 'none', fontSize: '20px' }}>✕</button>
+        </div>
+
+        {/* Product bar */}
+        <div style={{ background: '#f8fafc', padding: '8px 12px', fontSize: '12px', color: '#666' }}>💬 You're chatting about this listing • 📞 {chatItem.phone}</div>
+
+        {/* Messages area */}
+        <div style={{ flex: 1, padding: '16px', overflowY: 'auto', background: '#f5f5f5' }}>
+          <div style={{ background: 'white', padding: '12px', borderRadius: '12px', fontSize: '13px', color: '#555', textAlign: 'center' }}>
+            Say hi to {chatItem.seller}! 👋<br/>Ask if it's still available.
+          </div>
+        </div>
+
+        {/* Input - like Shopee */}
+        <div style={{ display: 'flex', gap: '8px', padding: '10px', borderTop: '1px solid #eee', paddingBottom: '20px' }}>
+          <input placeholder={`Message ${chatItem.seller}...`} style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd', outline: 'none' }} />
+          <button style={{ background: GREEN, color: 'white', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '18px' }}>➤</button>
+        </div>
+      </div>
+    </div>
+  );
+})()}
+{/* ✅ END CHAT WINDOW */}
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'white', display: 'flex', justifyContent: 'space-around', alignItems: 'center', padding: '10px 0 14px', borderTop: '1px solid #eee', zIndex: 15 }}>
         <button onClick={() => { setView('home'); setActiveChat(null); setShowFavsOnly(false) }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'home' ? GREEN : '#333' }}>🏠<br />Home</button>
         <button onClick={() => setView('orders')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'orders' ? GREEN : '#333' }}>🛒<br />Orders</button>
