@@ -29,6 +29,38 @@ export default function App() {
 const [chatMessages, setChatMessages] = useState([]);
 const [chatInput, setChatInput] = useState('');
 const [myId] = useState(() => {
+  const [orders, setOrders] = useState([]);
+
+const fetchOrders = async () => {
+  const { data } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+  if (data) setOrders(data);
+};
+useEffect(() => { fetchOrders(); }, []);
+
+// ✅ PALITON = Reserve + auto-message + open chat
+const handleReserve = async (item) => {
+  if (!window.confirm(`Paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()} gikan kang ${item.seller}?`)) return;
+  const { error } = await supabase.from('orders').insert([{
+    listing_id: Number(item.id),
+    title: item.title,
+    price: Number(item.price),
+    seller: item.seller,
+    seller_phone: item.phone,
+    buyer_id: myId,
+    status: 'Reserved'
+  }]);
+  if (error) { alert('Reserve failed: ' + error.message); return; }
+  // Auto-message in chat so farmer sees it
+  await supabase.from('messages').insert([{
+    chat_id: Number(item.id),
+    sender: myId,
+    text: `Hi ${item.seller}! Gusto nako paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()}. Palihug reserve para sa akoa. Salamat! 🙏`
+  }]);
+  fetchOrders();
+  setOpenChatId(item.id);
+};
+
+const isReserved = (id) => orders.some(o => Number(o.listing_id) === Number(id) && o.status === 'Reserved');
   let id = localStorage.getItem('animarket_my_id');
   if (!id) { id = 'user_' + Math.random().toString(36).slice(2, 8); localStorage.setItem('animarket_my_id', id); }
   return id;
@@ -283,6 +315,16 @@ const sendChat = async () => {
   await loadMessages(activeChat)
 }
 
+  const handleReserve = async (item) => {
+  if (!user) { alert('Login una para maka-reserve.'); setShowLogin(true); return; }
+  if (!window.confirm(`Paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()} gikan kang ${item.seller}?`)) return;
+  await placeOrder(item);
+  // Auto-message in chat so farmer sees it
+  await supabase.from('messages').insert([{ chat_id: Number(item.id), sender: user.name, text: `Hi ${item.seller}! Gusto nako paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()}. Palihug reserve para sa akoa. Salamat! 🙏` }]);
+  setOpenChatId(item.id);
+  setDetail(null);
+};
+
   const placeOrder = (item) => {
     if (!requireLogin()) return
     setOrders([{ id: Date.now(), ...item, buyer: user.name, date: new Date().toLocaleDateString(), status: 'Pending' }, ...orders])
@@ -357,7 +399,7 @@ const sendChat = async () => {
                   <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
                     <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', padding: '8px', textAlign: 'center' }}>
                      <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
-<button onClick={() => { setMenuId(null); shareListing(item) }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>🔗 Share Listing</button>
+
 
 {item.seller === user?.name && (
   <>
@@ -386,15 +428,15 @@ const sendChat = async () => {
                 </div>
                 <div style={{ padding: '0 8px 8px', display: 'flex', gap: '4px' }}>
   <button onClick={() => setOpenChatId(openChatId === item.id ? null : item.id)} style={{ flex: 1, minWidth: 0, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>Chat</button>
-  <button onClick={() => shareListing(item)} style={{ background: 'white', border: '1px solid #ddd', padding: '8px 6px', borderRadius: '8px', fontSize: '12px' }}>🔗</button>
-  <button onClick={() => placeOrder(item)} disabled={item.sold} style={{ flex: 1, minWidth: 0, background: item.sold ? '#ccc' : GREEN, color: 'white', border: 'none', padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', whiteSpace: 'nowrap' }}>{item.sold ? 'Sold' : 'Buy'}</button>
+  <button onClick={() => handleReserve(item)} disabled={item.sold} style={{ flex: 1, minWidth: 0, background: item.sold ? '#ccc' : GREEN, color: 'white', border: 'none', padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', whiteSpace: 'nowrap' }}>{item.sold ? 'Sold' : '🛒 Paliton'}</button>
 </div>
+
               </div>
             ))}
           </div>
         </div>
       )}
-      {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px' }}><h3>🛒 My Orders ({orders.length})</h3>{orders.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No orders yet.</div>}{orders.map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px' }}><b>{o.title}</b><div style={{ fontSize: '13px', color: '#666' }}>₱{o.price} • {o.status} • Seller: {o.seller} • {o.phone}</div></div>))}</div>)}
+      {view === 'orders' && (<div className="main-wrap" style={{ padding: '14px', paddingBottom: '100px' }}><h3>🛒 My Deals ({orders.length})</h3><p style={{ color: '#666', fontSize: '13px' }}>Reserved = naghulat pa ug meet-up. Done = nakuha na.</p>{orders.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>Wala pa kay gi-reserve.<br/>Tap Paliton sa usa ka post.</div>}{orders.map(o => (<div key={o.id} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', borderLeft: `5px solid ${o.status === 'Reserved' ? '#ff9800' : GREEN}` }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{o.title}</b><span style={{ background: '#fff3e0', padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '800' }}>{o.status}</span></div><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>₱{o.price} • Seller: {o.seller}</div><div style={{ fontSize: '13px', marginTop: '4px' }}>📞 {o.phone || o.seller_phone || 'No phone'} — tawag lang kung dili mo-reply</div></div>))}</div>)}
       {view === 'chat' && !activeChat && (<div className="main-wrap" style={{ padding: '14px' }}><h3>💬 My Chats ({chats.length})</h3>{chats.length === 0 && <div style={{ background: 'white', padding: '30px', borderRadius: '12px', textAlign: 'center', color: '#888' }}>No chats yet.<br/>Tap Chat on a listing to start.</div>}{chats.map(c => (<div key={c.id} onClick={() => setActiveChat(c.id)} style={{ background: 'white', padding: '14px', borderRadius: '12px', marginBottom: '10px', cursor: 'pointer' }}><b>{c.title || c.listing_title || 'Listing'}</b><div style={{ fontSize: '13px', color: '#666' }}>{user && user.name === c.seller ? 'Buyer: ' + c.buyer : 'Seller: ' + c.seller} • Tap to open →</div></div>))}</div>)}
       {view === 'chat' && activeChat && (() => {
   const c = chats.find(x => x.id === activeChat)
@@ -428,7 +470,8 @@ if (!c) {
   )
 })()}
       {view === 'me' && (<div className="main-wrap" style={{ padding: '14px' }}><div style={{ background: 'white', padding: '20px', borderRadius: '12px', textAlign: 'center' }}>{user ? (<><h3>{user.name}</h3><div style={{ color: '#666' }}>📞 {user.phone}<br />📍 {user.location}</div><button onClick={() => { setUser(null); setActiveChat(null); setChats([]); setChatText(''); localStorage.removeItem('user'); setView('home') }} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '12px', fontWeight: '700' }}>Logout</button></>) : (<><p>Login to sell, chat & order</p><button onClick={() => setShowLogin(true)} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '10px', marginTop: '10px' }}>Login</button></>)}</div><div style={{ background: 'white', padding: '16px', borderRadius: '12px', marginTop: '10px', textAlign: 'center' }}><b>❤️ My Favorites ({favorites.length})</b><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>Saved listings show here</div><button onClick={() => { setView('home'); setShowFavsOnly(true) }} style={{ background: GREEN, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700' }}>View Favorites →</button></div></div>)}
-      {detail && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 30, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setDetail(null)}><div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}>{detail.img ? <img src={detail.img} style={{ width: '100%', height: '220px', objectFit: 'cover', borderRadius: '12px' }} /> : <div style={{ background: GREEN_LIGHT, fontSize: '64px', textAlign: 'center', padding: '30px', borderRadius: '12px' }}>{detail.emoji}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}><h3>{detail.title}</h3><button onClick={() => setDetail(null)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><div style={{ color: GREEN, fontWeight: '800', fontSize: '22px' }}>₱{Number(detail.price).toLocaleString()}</div><div style={{ marginTop: '12px', fontSize: '14px', lineHeight: '1.8' }}>👤 {detail.seller}<br />📞 {detail.phone}<br />📍 {detail.location}<br />💳 {(detail.payment || []).join(' • ')}</div><div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}><button onClick={() => toggleFav(detail.id)} style={{ background: 'white', border: '1px solid #ddd', padding: '13px', borderRadius: '10px', fontSize: '18px' }}>{favorites.includes(detail.id) ? '❤️' : '🤍'}</button><button onClick={() => shareListing(detail)} style={{ background: 'white', border: '1px solid #ddd', padding: '13px', borderRadius: '10px', fontWeight: '700' }}>🔗 Share</button><button onClick={() => startChat(detail)} style={{ flex: 1, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Chat Seller</button><button onClick={() => placeOrder(detail)} style={{ flex: 1, background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Buy Now</button></div></div></div>)}
+      <button onClick={() => startChat(detail)} style={{ flex: 1, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Chat Seller</button>
+<button onClick={() => handleReserve(detail)} style={{ flex: 1, background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', fontWeight: '800' }}>🛒 Paliton</button>
       {showLogin && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}><div style={{ background: 'white', width: '100%', maxWidth: '400px', borderRadius: '16px', padding: '22px' }}><h3>Login</h3><input placeholder="Full Name *" value={loginForm.name} onChange={e => setLoginForm({ ...loginForm, name: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '14px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Phone *" value={loginForm.phone} onChange={e => setLoginForm({ ...loginForm, phone: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Location" value={loginForm.location} onChange={e => setLoginForm({ ...loginForm, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><button onClick={doLogin} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', marginTop: '14px', fontWeight: '800' }}>Login →</button><button onClick={() => setShowLogin(false)} style={{ width: '100%', background: 'none', border: 'none', padding: '10px', color: '#888' }}>Cancel</button></div></div>)}
       {showCats && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}><div style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>Manage Categories</b><button onClick={() => setShowCats(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}><input value={newCat} onChange={e => setNewCat(e.target.value)} placeholder="New category" style={{ flex: 1, padding: '12px', borderRadius: '10px', border: '1px solid #ddd' }} /><button onClick={addCat} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 16px', borderRadius: '10px' }}>Add</button></div>{cats.map(c => (<div key={c} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderBottom: '1px solid #eee' }}><span>🏷️ {c}</span><button onClick={() => removeCat(c)} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '6px 12px', borderRadius: '8px' }}>Remove</button></div>))}</div></div>)}
       {showForm && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}><div style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px', maxHeight: '92vh', overflowY: 'auto' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>{editingId ? '✏️ Edit Listing' : 'Sell Your Product'}</b><button onClick={() => setShowForm(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><label style={{ display: 'block', marginTop: '14px', background: '#f8fafc', border: '2px dashed #ccc', borderRadius: '12px', padding: '14px', textAlign: 'center' }}>{form.img ? <img src={form.img} style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '10px' }} /> : <div style={{ fontSize: '32px' }}>📷</div>}<div style={{ fontSize: '13px', color: '#666' }}>{form.img ? 'Tap to change photo' : 'Tap to Upload Photo'}</div><input type="file" accept="image/*" onChange={onPhoto} style={{ display: 'none' }} /></label><input placeholder="Product name *" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Price *" type="number" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Location (e.g. Toril, Calinan)" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><select value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }}>{cats.map(c => <option key={c}>{c}</option>)}</select><div style={{ fontWeight: '700', marginTop: '14px' }}>📞 Contact</div><input placeholder="Phone *" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '8px', borderRadius: '10px', border: '1px solid #ddd' }} /><div style={{ fontWeight: '700', marginTop: '14px' }}>💳 Payment</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>{['COD','GCash','Bank Transfer','Cash on Pickup'].map(p => (<button key={p} type="button" onClick={() => togglePayment(p)} style={{ padding: '8px 14px', borderRadius: '20px', border: form.payment.includes(p) ? `2px solid ${GREEN}` : '1px solid #ddd', background: form.payment.includes(p) ? GREEN_LIGHT : 'white' }}>{form.payment.includes(p) ? '✓ ' : ''}{p}</button>))}</div><button onClick={saveListing} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '14px', borderRadius: '10px', marginTop: '16px', fontWeight: '800' }}>{editingId ? 'Save Changes →' : 'Post Listing →'}</button></div></div>)}
