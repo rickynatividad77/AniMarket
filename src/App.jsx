@@ -38,16 +38,28 @@ const [myId] = useState(() => {
 useEffect(() => {
   if (!openChatId) return;
   const load = async () => {
-    const { data } = await supabase.from('messages').select('*').eq('chat_id', openChatId).order('created_at', { ascending: true });
-    if (data) setChatMessages(data);
+    const { data } = await supabase.from('messages').select('*').eq('chat_id', Number(openChatId)).order('created_at', { ascending: true });
+    if (data) setChatMessages(prev => {
+      // merge: keep optimistic temp messages + real ones, no duplicates
+      const realIds = new Set(data.map(m => m.id));
+      const temp = prev.filter(m => typeof m.id === 'number' && m.id > 1000000000000 && !realIds.has(m.id));
+      // drop temp if its text already exists in real data
+      const filteredTemp = temp.filter(t => !data.some(d => d.text === t.text && d.sender === t.sender));
+      return [...data, ...filteredTemp];
+    });
   };
   load();
+  // ✅ Poll every 2 seconds as backup if Realtime is off
+  const poll = setInterval(load, 2000);
   const channel = supabase.channel('chat-' + openChatId)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${openChatId}` }, (payload) => {
-      setChatMessages(prev => [...prev, payload.new]);
+      setChatMessages(prev => {
+        if (prev.some(m => m.id === payload.new.id)) return prev;
+        return [...prev.filter(m => !(typeof m.id === 'number' && m.id > 1000000000000 && m.text === payload.new.text)), payload.new];
+      });
     })
-    .subscribe();
-  return () => { supabase.removeChannel(channel); };
+    .subscribe((status) => console.log('CHAT STATUS:', status));
+  return () => { clearInterval(poll); supabase.removeChannel(channel); };
 }, [openChatId]);
 
 const sendMessage = async () => {
