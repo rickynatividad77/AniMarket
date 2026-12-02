@@ -383,11 +383,7 @@ const sendChat = async () => {
   <div onClick={() => setMenuId(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
     <div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '320px', borderRadius: '16px', padding: '8px', textAlign: 'center' }}>
       <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
-      
-      <div style={{ padding: '12px', fontWeight: '800' }}>{item.title}</div>
-<button onClick={() => { setMenuId(null); shareListing(item); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>🔗 Share Listing</button>
-
-
+      <button onClick={() => { setMenuId(null); shareListing(item); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>🔗 Share Listing</button>
       {item.seller === user?.name && (
         <>
           <button onClick={() => { setMenuId(null); openEdit(item); }} style={{ display: 'block', width: '100%', padding: '14px', border: 'none', background: 'white', textAlign: 'center', borderTop: '1px solid #eee' }}>✏️ Edit Listing</button>
@@ -516,7 +512,7 @@ if (!c) {
       <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, background: 'white', display: 'flex', justifyContent: 'space-around', alignItems: 'center', padding: '10px 0 14px', borderTop: '1px solid #eee', zIndex: 15 }}>
         <button onClick={() => { setView('home'); setActiveChat(null); setShowFavsOnly(false) }} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'home' ? GREEN : '#333' }}>🏠<br />Home</button>
         <button onClick={() => setView('orders')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'orders' ? GREEN : '#333' }}>🛒<br />Orders</button>
-        <button onClick={openAdd} style={{ background: GREEN, color: 'white', border: 'none', padding: '8px 18px', borderRadius: '30px', fontWeight: '800', fontSize: '13px', marginTop: '-28px', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1.1' }}><span style={{ fontSize: '18px' }}>🌾</span><span>Baligya</span></button>
+        <button onClick={openAdd} style={{ background: GREEN, color: 'white', border: 'none', padding: '8px 18px', borderRadius: '20px', fontWeight: '800', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1.1' }}><span style={{ fontSize: '18px' }}>🌾</span><span>Sell</span></button>
         
         <button onClick={() => setView('me')} style={{ background: 'none', border: 'none', fontSize: '12px', color: view === 'me' ? GREEN : '#333' }}>👤<br />Me</button>
       </div>
