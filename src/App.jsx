@@ -38,12 +38,12 @@ const [myId] = useState(() => {
 useEffect(() => {
   if (!openChatId) return;
   const load = async () => {
-    const { data } = await supabase.from('messages').select('*').eq('listing_id', openChatId).order('created_at', { ascending: true });
+    const { data } = await supabase.from('messages').select('*').eq('chat_id', openChatId).order('created_at', { ascending: true });
     if (data) setChatMessages(data);
   };
   load();
   const channel = supabase.channel('chat-' + openChatId)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `listing_id=eq.${openChatId}` }, (payload) => {
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `chat_id=eq.${openChatId}` }, (payload) => {
       setChatMessages(prev => [...prev, payload.new]);
     })
     .subscribe();
@@ -53,7 +53,7 @@ useEffect(() => {
 const sendMessage = async () => {
   if (!chatInput.trim() || !openChatId) return;
   const txt = chatInput; setChatInput('');
-  await supabase.from('messages').insert([{ listing_id: openChatId, sender: myId, text: txt }]);
+  await supabase.from('messages').insert([{ chat_id: openChatId, sender: myId, text: txt }]);
 };
 
   
@@ -234,7 +234,7 @@ useEffect(() => {
 const startChat = async (item) => {
   if (!requireLogin()) return
   try {
-    const { data: all } = await supabase.from('chats').select('*').eq('listing_id', item.id)
+    const { data: all } = await supabase.from('chats').select('*').eq('chat_id', item.id)
     const found = (all || []).find(c => c.buyer === user.name || c.seller === user.name)
     let chatId = found ? found.id : null
     if (!chatId) {
