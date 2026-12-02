@@ -27,7 +27,7 @@ const playChatAlert = (senderName, text) => {
 
 export default function App() {
   const [listings, setListings] = useState([])
-  const [cats] = useState(['All', 'Vegetables', 'Fruits', 'Grains', 'Fish', 'Livestock', 'Poultry & Eggs', 'Wood']);
+  const [cats, setCats] = useState(['All', 'Vegetables', 'Fruits', 'Grains', 'Fish', 'Livestock', 'Poultry & Eggs', 'Wood']);
   const [loading, setLoading] = useState(true)
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'))
   const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'))
