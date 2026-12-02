@@ -335,7 +335,7 @@ const sendChat = async () => {
     <div style={{ color: '#888', fontSize: '13px', textAlign: 'center', padding: '10px' }}>Messages for this post will show here</div>
   </div>
 )}
-<button onClick={(e) => { e.stopPropagation(); setOpenChatId(openChatId === item.id ? null : item.id) }} style={{ width: 'calc(100% - 20px)', margin: '0 10px 10px', padding: '10px', background: 'white', border: `1px solid ${GREEN}`, color: GREEN, borderRadius: '10px', fontWeight: '800' }}>💬 Chat</button>
+
                 <div onClick={() => setDetail(item)} style={{ cursor: 'pointer' }}>
                   {item.img ? <img src={item.img} style={{ width: '100%', height: '120px', objectFit: 'cover' }} /> : <div style={{ background: GREEN_LIGHT, fontSize: '48px', textAlign: 'center', padding: '20px 0' }}>{item.emoji}</div>}
                   <div style={{ padding: '10px' }}>
@@ -346,7 +346,7 @@ const sendChat = async () => {
                   </div>
                 </div>
                 <div style={{ padding: '0 8px 8px', display: 'flex', gap: '4px' }}>
-  <button onClick={() => startChat(item)} style={{ flex: 1, minWidth: 0, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>Chat</button>
+  <button onClick={() => setOpenChatId(openChatId === item.id ? null : item.id)} style={{ flex: 1, minWidth: 0, background: 'white', color: GREEN, border: `1px solid ${GREEN}`, padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px' }}>Chat</button>
   <button onClick={() => shareListing(item)} style={{ background: 'white', border: '1px solid #ddd', padding: '8px 6px', borderRadius: '8px', fontSize: '12px' }}>🔗</button>
   <button onClick={() => placeOrder(item)} disabled={item.sold} style={{ flex: 1, minWidth: 0, background: item.sold ? '#ccc' : GREEN, color: 'white', border: 'none', padding: '8px 2px', borderRadius: '8px', fontWeight: '700', fontSize: '12px', whiteSpace: 'nowrap' }}>{item.sold ? 'Sold' : 'Buy'}</button>
 </div>
