@@ -25,6 +25,7 @@ const [chatMessages, setChatMessages] = useState([])
   const [detail, setDetail] = useState(null)
   const [activeChat, setActiveChat] = useState(null)
   const [openChatId, setOpenChatId] = useState(null);
+  const [chatInput, setChatInput] = useState('');
   const [chatText, setChatText] = useState('')
   const [newCat, setNewCat] = useState('')
   const [loginForm, setLoginForm] = useState({ name: '', phone: '', location: 'Davao City' })
@@ -411,18 +412,33 @@ if (!c) {
         {/* Product bar */}
         <div style={{ background: '#f8fafc', padding: '8px 12px', fontSize: '12px', color: '#666' }}>💬 You're chatting about this listing • 📞 {chatItem.phone}</div>
 
-        {/* Messages area */}
-        <div style={{ flex: 1, padding: '16px', overflowY: 'auto', background: '#f5f5f5' }}>
-          <div style={{ background: 'white', padding: '12px', borderRadius: '12px', fontSize: '13px', color: '#555', textAlign: 'center' }}>
-            Say hi to {chatItem.seller}! 👋<br/>Ask if it's still available.
-          </div>
-        </div>
+        {/* Messages area - WIRED */}
+<div style={{ flex: 1, padding: '16px', overflowY: 'auto', background: '#f5f5f5', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+  <div style={{ background: 'white', padding: '12px', borderRadius: '12px', fontSize: '13px', color: '#555', textAlign: 'center' }}>
+    Say hi to {chatItem.seller}! 👋<br/>Ask if it's still available.
+  </div>
+  {(chatMessages[openChatId] || []).map((m, idx) => (
+    <div key={idx} style={{ alignSelf: m.from === 'me' ? 'flex-end' : 'flex-start', background: m.from === 'me' ? GREEN : 'white', color: m.from === 'me' ? 'white' : '#333', padding: '10px 14px', borderRadius: '16px', maxWidth: '80%', fontSize: '14px' }}>
+      {m.text}
+    </div>
+  ))}
+</div>
 
-        {/* Input - like Shopee */}
-        <div style={{ display: 'flex', gap: '8px', padding: '10px', borderTop: '1px solid #eee', paddingBottom: '20px' }}>
-          <input placeholder={`Message ${chatItem.seller}...`} style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd', outline: 'none' }} />
-          <button style={{ background: GREEN, color: 'white', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '18px' }}>➤</button>
-        </div>
+{/* Input - WIRED */}
+<div style={{ display: 'flex', gap: '8px', padding: '10px', borderTop: '1px solid #eee', paddingBottom: '20px' }}>
+  <input 
+    value={chatInput}
+    onChange={e => setChatInput(e.target.value)}
+    onKeyDown={e => { if (e.key === 'Enter' && chatInput.trim()) { 
+      const txt = chatInput; setChatInput('');
+      setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: txt, from: 'me' }] }));
+      setTimeout(() => setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: `Hi! Yes, ${chatItem.title} is still available. 😊`, from: 'seller' }] })), 1000);
+    }}}
+    placeholder={`Message ${chatItem.seller}...`} 
+    style={{ flex: 1, padding: '12px', borderRadius: '20px', border: '1px solid #ddd', outline: 'none' }} 
+  />
+  <button onClick={() => { if (!chatInput.trim()) return; const txt = chatInput; setChatInput(''); setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: txt, from: 'me' }] })); setTimeout(() => setChatMessages(prev => ({ ...prev, [openChatId]: [...(prev[openChatId] || []), { text: `Hi! Yes, ${chatItem.title} is still available. 😊`, from: 'seller' }] })), 1000); }} style={{ background: GREEN, color: 'white', border: 'none', borderRadius: '50%', width: '44px', height: '44px', fontSize: '18px' }}>➤</button>
+</div>
       </div>
     </div>
   );
