@@ -64,6 +64,7 @@ export default function App() {
 const [chatMessages, setChatMessages] = useState([]);
 const [chatInput, setChatInput] = useState('');
 const [id] = useState(() => 'user-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
+const myId = id;
 
 const shareListing = async (item) => {
   const text = `${item.title} - ₱${Number(item.price).toLocaleString()} sa AniMarket! Gikan kang ${item.seller} (${item.location}). ${window.location.origin}/?item=${item.id}`;
