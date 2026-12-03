@@ -88,10 +88,44 @@ useEffect(() => {
     const { data } = await supabase.from('orders').select('*').or(`buyer.eq.${user.name},seller.eq.${user.name}`).order('id', { ascending: false });
     if (data) setOrders(data);
   };
+
+
   loadOrders();
   const poll = setInterval(loadOrders, 3000);
   return () => clearInterval(poll);
 }, [user]);
+
+// ✅ FAVORITES - Supabase only, no localStorage - PASTE HERE
+useEffect(() => {
+  if (!user) { setFavorites([]); return; }
+  const loadFavs = async () => {
+    const { data } = await supabase.from('favorites').select('*').eq('user_name', user.name).order('id', { ascending: false });
+    if (data) setFavorites(data);
+  };
+  loadFavs();
+}, [user]);
+
+const toggleFavorite = async (item) => {
+  if (!user) { alert('Login una para mag-favorite.'); setShowLogin(true); return; }
+  const exists = favorites.find(f => String(f.listing_id) === String(item.id));
+  if (exists) {
+    await supabase.from('favorites').delete().eq('id', exists.id);
+    setFavorites(favorites.filter(f => f.id !== exists.id));
+  } else {
+    const { data, error } = await supabase.from('favorites').insert([{
+      user_name: user.name,
+      listing_id: item.id,
+      title: item.title,
+      price: item.price,
+      seller: item.seller,
+      image_url: item.image_url || item.image || ''
+    }]).select().single();
+    if (error) { alert('Favorite failed: ' + error.message); return; }
+    setFavorites([data, ...favorites]);
+  }
+};
+
+const isFav = (item) => favorites.some(f => String(f.listing_id) === String(item.id));
 
 const isReserved = (id) => orders.some(o => Number(o.listing_id) === Number(id) && (o.status === 'Pending' || o.status === 'Reserved'));
  // ✅ REALTIME - fetch + listen for new messages for this listing
