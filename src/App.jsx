@@ -24,26 +24,28 @@ const playChatAlert = (senderName, text) => {
     }
   } catch (e) {}
 };
-
 export default function App() {
-  const [listings, setListings] = useState([])
+  const [listings, setListings] = useState([]);
   const [cats, setCats] = useState(['All', 'Vegetables', 'Fruits', 'Grains', 'Fish', 'Livestock', 'Poultry & Eggs', 'Wood']);
-  const [loading, setLoading] = useState(true)
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'))
-  const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'))
-  const [chats, setChats] = useState([])
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'));
+  const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'));
+  const [chats, setChats] = useState([]);
+
   const prevMsgCount = useRef(0);
-useEffect(() => {
-  const total = chats.reduce((sum, c) => sum + (c.messages?.length || 0), 0);
-  if (prevMsgCount.current !== 0 && total > prevMsgCount.current) {
-    const allMsgs = chats.flatMap(c => c.messages || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    const newest = allMsgs[0];
-    if (newest && newest.sender !== user?.name) {
-      playChatAlert(newest.sender, newest.text);
+  useEffect(() => {
+    const total = chats.reduce((sum, c) => sum + (c.messages?.length || 0), 0);
+    if (prevMsgCount.current !== 0 && total > prevMsgCount.current) {
+      const allMsgs = chats.flatMap(c => c.messages || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const newest = allMsgs[0];
+      if (newest && newest.sender !== user?.name) {
+        playChatAlert(newest.sender, newest.text);
+      }
     }
+    prevMsgCount.current = total;
+  }, [chats]);
   }
-  prevMsgCount.current = total;
-}, [chats]);
+
 
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('ani_favs') || '[]'))
   const [search, setSearch] = useState('')
@@ -137,10 +139,14 @@ const sendMessage = async () => {
     if (!error && data) setListings(data)
     setLoading(false)
   }
+  
   const loadCats = async () => {
-    const { data } = await supabase.from('categories').select('*').order('id')
-    if (data && data.length > 0) setCats(data.map(c => c.name))
+  const { data } = await supabase.from('categories').select('*').order('id');
+  if (data && data.length > 0) {
+    const names = data.map(c => c.name).filter(c => c !== 'All');
+    setCats(['All', ...names]);
   }
+};
   useEffect(() => { loadListings(); loadCats() }, [])
   useEffect(() => { localStorage.setItem('ani_user', JSON.stringify(user)) }, [user])
   useEffect(() => { localStorage.setItem('ani_orders', JSON.stringify(orders)) }, [orders])
