@@ -337,21 +337,31 @@ const sendChat = async () => {
   await loadMessages(activeChat)
 }
 
-  const handleReserve = async (item) => {
+const handleReserve = async (item) => {
   if (!user) { alert('Login una para maka-reserve.'); setShowLogin(true); return; }
   if (!window.confirm(`Paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()} gikan kang ${item.seller}?`)) return;
-  await placeOrder(item);
-  // Auto-message in chat so farmer sees it
+  // 1. Create order first
+  const newOrder = { id: Date.now(), title: item.title, price: item.price, seller: item.seller, sellerPhone: item.phone, buyer: user.name, buyerPhone: user.phone, date: new Date().toLocaleDateString(), status: 'Pending' };
+  const updated = [newOrder, ...orders];
+  setOrders(updated);
+  localStorage.setItem('orders', JSON.stringify(updated));
+  // 2. Auto-message in chat so farmer sees it
   await supabase.from('messages').insert([{ chat_id: Number(item.id), sender: user.name, text: `Hi ${item.seller}! Gusto nako paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()}. Palihug reserve para sa akoa. Salamat! 🙏` }]);
-  setOpenChatId(item.id);
+  alert(`Order placed! ✅\n${item.title}`);
   setDetail(null);
+  setView('orders');
 };
 
-  const placeOrder = (item) => {
-    if (!requireLogin()) return
-    setOrders([{ id: Date.now(), ...item, buyer: user.name, date: new Date().toLocaleDateString(), status: 'Pending' }, ...orders])
-    alert(`Order placed! ✅\n${item.title}`); setDetail(null); setView('orders')
-  }
+const placeOrder = (item) => {
+  if (!user) { setShowLogin(true); return; }
+  const newOrder = { id: Date.now(), title: item.title, price: item.price, seller: item.seller, sellerPhone: item.phone, buyer: user.name, buyerPhone: user.phone, date: new Date().toLocaleDateString(), status: 'Pending' };
+  const updated = [newOrder, ...orders];
+  setOrders(updated);
+  localStorage.setItem('orders', JSON.stringify(updated));
+  alert(`Order placed! ✅\n${item.title}`);
+  setDetail(null);
+  setView('orders');
+};
 
   const doLogin = () => {
   if (!loginForm.name || !loginForm.phone) return alert('Fill name and phone')
