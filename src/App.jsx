@@ -347,17 +347,26 @@ const sendChat = async () => {
 const handleReserve = async (item) => {
   if (!user) { alert('Login una para maka-reserve.'); setShowLogin(true); return; }
   if (!window.confirm(`Paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()} gikan kang ${item.seller}?`)) return;
-  // 1. Create order first
-  const newOrder = { id: Date.now(), title: item.title, price: item.price, seller: item.seller, sellerPhone: item.phone, buyer: user.name, buyerPhone: user.phone, date: new Date().toLocaleDateString(), status: 'Pending' };
-  const updated = [newOrder, ...orders];
-  setOrders(updated);
-  localStorage.setItem('orders', JSON.stringify(updated));
+  // 1. Create order in SUPABASE - so BOTH phones see it
+  const { data, error } = await supabase.from('orders').insert([{
+    listing_id: item.id,
+    title: item.title,
+    price: item.price,
+    seller: item.seller,
+    seller_phone: item.phone || item.seller_phone,
+    buyer: user.name,
+    buyer_phone: user.phone,
+    status: 'Pending'
+  }]).select().single();
+  if (error) { alert('Order failed: ' + error.message); console.log('ORDER ERROR:', error); return; }
+  setOrders([data, ...orders]);
   // 2. Auto-message in chat so farmer sees it
   await supabase.from('messages').insert([{ chat_id: Number(item.id), sender: user.name, text: `Hi ${item.seller}! Gusto nako paliton ang ${item.title} for ₱${Number(item.price).toLocaleString()}. Palihug reserve para sa akoa. Salamat! 🙏` }]);
   alert(`Order placed! ✅\n${item.title}`);
   setDetail(null);
   setView('orders');
 };
+
 
 const placeOrder = (item) => {
   if (!user) { setShowLogin(true); return; }
