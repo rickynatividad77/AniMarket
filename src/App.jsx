@@ -105,27 +105,30 @@ useEffect(() => {
   loadFavs();
 }, [user]);
 
-const toggleFavorite = async (item) => {
+// ✅ FAVORITES - Supabase version, works with toggleFav(id)
+const toggleFav = async (listingId) => {
   if (!user) { alert('Login una para mag-favorite.'); setShowLogin(true); return; }
-  const exists = favorites.find(f => String(f.listing_id) === String(item.id));
+  const exists = favorites.find(f => String(f.listing_id) === String(listingId));
   if (exists) {
     await supabase.from('favorites').delete().eq('id', exists.id);
     setFavorites(favorites.filter(f => f.id !== exists.id));
   } else {
+    // Find the item details to save
+    const item = (listings || []).find(x => String(x.id) === String(listingId)) || detail || {};
     const { data, error } = await supabase.from('favorites').insert([{
       user_name: user.name,
-      listing_id: item.id,
-      title: item.title,
-      price: item.price,
-      seller: item.seller,
-      image_url: item.image_url || item.image || ''
+      listing_id: listingId,
+      title: item.title || '',
+      price: item.price || 0,
+      seller: item.seller || '',
+      image_url: item.image_url || item.img || item.image || ''
     }]).select().single();
     if (error) { alert('Favorite failed: ' + error.message); return; }
     setFavorites([data, ...favorites]);
   }
 };
 
-const isFav = (item) => favorites.some(f => String(f.listing_id) === String(item.id));
+const isFavId = (id) => favorites.some(f => String(f.listing_id) === String(id));
 
 const isReserved = (id) => orders.some(o => Number(o.listing_id) === Number(id) && (o.status === 'Pending' || o.status === 'Reserved'));
  // ✅ REALTIME - fetch + listen for new messages for this listing
@@ -193,16 +196,13 @@ const sendMessage = async () => {
     const mCat = activeCat === 'All' || l.category === activeCat
     const mLoc = activeLoc === 'All Locations' || l.location === activeLoc
     const mSearch = (l.title + ' ' + l.location).toLowerCase().includes(search.toLowerCase())
-    const mFav = !showFavsOnly || favorites.includes(l.id)
+    const mFav = !showFavsOnly || favorites.some(f => String(f.listing_id) === String(l.id))
     return mCat && mLoc && mSearch && mFav
   })
 
   const requireLogin = () => { if (!user) { setShowLogin(true); return false } return true }
 
-  // --- NEW: FAVORITES ---
-  const toggleFav = (id) => {
-    setFavorites(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
-  }
+ 
 
   
 
