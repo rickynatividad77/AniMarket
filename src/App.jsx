@@ -44,7 +44,7 @@ export default function App() {
     }
     prevMsgCount.current = total;
   }, [chats]);
-  }
+  
 
 
   const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('ani_favs') || '[]'))
@@ -558,3 +558,4 @@ if (!c) {
     </div>
      
   )
+  }
