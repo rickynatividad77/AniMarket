@@ -63,10 +63,7 @@ export default function App() {
   const [openChatId, setOpenChatId] = useState(null);
 const [chatMessages, setChatMessages] = useState([]);
 const [chatInput, setChatInput] = useState('');
-const [myId] = useState(() => {
-  const [myId] = useState(() => 'user-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
-  return id;
-});
+const [id] = useState(() => 'user-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
 
 const shareListing = async (item) => {
   const text = `${item.title} - ₱${Number(item.price).toLocaleString()} sa AniMarket! Gikan kang ${item.seller} (${item.location}). ${window.location.origin}/?item=${item.id}`;
