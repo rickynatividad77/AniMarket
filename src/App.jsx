@@ -28,8 +28,8 @@ export default function App() {
   const [listings, setListings] = useState([]);
   const [cats, setCats] = useState(['All', 'Vegetables', 'Fruits', 'Grains', 'Fish', 'Livestock', 'Poultry & Eggs', 'Wood']);
   const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('ani_user') || 'null'));
-  const [orders, setOrders] = useState(() => JSON.parse(localStorage.getItem('ani_orders') || '[]'));
+  const [user, setUser] = useState(null);
+  const [orders, setOrders] = useState([]);
   const [chats, setChats] = useState([]);
 
   const prevMsgCount = useRef(0);
@@ -47,7 +47,7 @@ export default function App() {
   
 
 
-  const [favorites, setFavorites] = useState(() => JSON.parse(localStorage.getItem('ani_favs') || '[]'))
+  const [favorites, setFavorites] = useState([]);
   const [search, setSearch] = useState('')
   const [activeCat, setActiveCat] = useState('All')
   const [activeLoc, setActiveLoc] = useState('All Locations')
@@ -64,11 +64,7 @@ export default function App() {
 const [chatMessages, setChatMessages] = useState([]);
 const [chatInput, setChatInput] = useState('');
 const [myId] = useState(() => {
-  let id = localStorage.getItem('ani_my_id');
-  if (!id) {
-    id = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-    localStorage.setItem('ani_my_id', id);
-  }
+  const [myId] = useState(() => 'user-' + Date.now() + '-' + Math.floor(Math.random() * 10000));
   return id;
 });
 
@@ -155,11 +151,9 @@ const sendMessage = async () => {
   }
 };
   useEffect(() => { loadListings(); loadCats() }, [])
-  useEffect(() => { localStorage.setItem('ani_user', JSON.stringify(user)) }, [user])
-  useEffect(() => { localStorage.setItem('ani_orders', JSON.stringify(orders)) }, [orders])
   
-  useEffect(() => { localStorage.setItem('ani_favs', JSON.stringify(favorites)) }, [favorites])
-
+  
+  
   // --- NEW: LOCATIONS LIST (auto from listings + defaults) ---
   const allLocations = ['All Locations', ...new Set([...listings.map(l => l.location).filter(Boolean), 'Davao City','Toril','Calinan','Bunawan','Mintal','Tugbok','Panabo','Tagum'])]
   
@@ -373,7 +367,7 @@ const placeOrder = (item) => {
   const newOrder = { id: Date.now(), title: item.title, price: item.price, seller: item.seller, sellerPhone: item.phone, buyer: user.name, buyerPhone: user.phone, date: new Date().toLocaleDateString(), status: 'Pending' };
   const updated = [newOrder, ...orders];
   setOrders(updated);
-  localStorage.setItem('orders', JSON.stringify(updated));
+  
   alert(`Order placed! ✅\n${item.title}`);
   setDetail(null);
   setView('orders');
@@ -384,7 +378,7 @@ const placeOrder = (item) => {
   setUser(loginForm);
   setActiveChat(null);
   setChats([]);
-  localStorage.setItem('user', JSON.stringify(loginForm));
+  setUser(loginForm);
   setShowLogin(false);
   setView('home');
   alert(`Welcome, ${loginForm.name}! 🌾`)
@@ -515,7 +509,7 @@ if (!c) {
     </div>
   )
 })()}
-{view === 'me' && (<div className="main-wrap" style={{ padding: '14px' }}><div style={{ background: 'white', padding: '20px', borderRadius: '12px', textAlign: 'center' }}>{user ? (<><h3>{user.name}</h3><div style={{ color: '#666' }}>📞 {user.phone}<br />📍 {user.location}</div><button onClick={async () => { if (typeof Notification === 'undefined') { alert('Naa ka sa Messenger browser — dili mo-work ang notification dinhi. Tap ⋮ sa taas → Open in Chrome, then balik diri ug tap kini ulit.'); return; } const p = await Notification.requestPermission(); if (p === 'granted') { alert('Notifications ON! Makadawat ka og tingog kung naay mo-chat.'); try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.start(); setTimeout(() => o.stop(), 150); } catch (e) {} } else { alert('Please tap Allow para mo-tingog kung naay mo-chat. Kung dili mo-gawas ang Allow, i-open sa Chrome, dili sa Messenger.'); } }} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 20px', borderRadius: '10px', marginTop: '12px', fontWeight: '700', width: '100%' }}>🔔 I-ON ang Chat Notifications</button><button onClick={() => { setUser(null); setActiveChat(null); setChats([]); setChatText(''); localStorage.removeItem('user'); setView('home') }} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700', width: '100%' }}>Logout</button></>) : (<><p>Login to sell, chat & order</p><button onClick={() => setShowLogin(true)} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '10px', marginTop: '10px' }}>Login</button></>)}</div><div style={{ background: 'white', padding: '16px', borderRadius: '12px', marginTop: '10px', textAlign: 'center' }}><b>❤️ My Favorites ({favorites.length})</b><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>Saved listings show here</div><button onClick={() => { setView('home'); setShowFavsOnly(true) }} style={{ background: GREEN, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700' }}>View Favorites →</button></div></div>)}
+{view === 'me' && (<div className="main-wrap" style={{ padding: '14px' }}><div style={{ background: 'white', padding: '20px', borderRadius: '12px', textAlign: 'center' }}>{user ? (<><h3>{user.name}</h3><div style={{ color: '#666' }}>📞 {user.phone}<br />📍 {user.location}</div><button onClick={async () => { if (typeof Notification === 'undefined') { alert('Naa ka sa Messenger browser — dili mo-work ang notification dinhi. Tap ⋮ sa taas → Open in Chrome, then balik diri ug tap kini ulit.'); return; } const p = await Notification.requestPermission(); if (p === 'granted') { alert('Notifications ON! Makadawat ka og tingog kung naay mo-chat.'); try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.start(); setTimeout(() => o.stop(), 150); } catch (e) {} } else { alert('Please tap Allow para mo-tingog kung naay mo-chat. Kung dili mo-gawas ang Allow, i-open sa Chrome, dili sa Messenger.'); } }} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 20px', borderRadius: '10px', marginTop: '12px', fontWeight: '700', width: '100%' }}>🔔 I-ON ang Chat Notifications</button><button onClick={() => { setUser(null); setActiveChat(null); setChats([]); setChatText(''); setView('home') }} style={{ background: '#fee2e2', color: '#dc2626', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700', width: '100%' }}>Logout</button></>) : (<><p>Login to sell, chat & order</p><button onClick={() => setShowLogin(true)} style={{ background: GREEN, color: 'white', border: 'none', padding: '12px 24px', borderRadius: '10px', marginTop: '10px' }}>Login</button></>)}</div><div style={{ background: 'white', padding: '16px', borderRadius: '12px', marginTop: '10px', textAlign: 'center' }}><b>❤️ My Favorites ({favorites.length})</b><div style={{ fontSize: '13px', color: '#666', marginTop: '6px' }}>Saved listings show here</div><button onClick={() => { setView('home'); setShowFavsOnly(true) }} style={{ background: GREEN, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '10px', marginTop: '10px', fontWeight: '700' }}>View Favorites →</button></div></div>)}
       {detail && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 30, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setDetail(null)}><div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}>{detail.img ? <img src={detail.img} style={{ width: '100%', height: '220px', objectFit: 'cover', borderRadius: '12px' }} /> : <div style={{ background: GREEN_LIGHT, fontSize: '64px', textAlign: 'center', padding: '30px', borderRadius: '12px' }}>{detail.emoji}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '12px' }}><h3>{detail.title}</h3><button onClick={() => setDetail(null)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div><div style={{ color: GREEN, fontWeight: '800', fontSize: '22px' }}>₱{Number(detail.price).toLocaleString()}</div><div style={{ marginTop: '12px', fontSize: '14px', lineHeight: '1.8' }}>👤 {detail.seller}<br />📞 {detail.phone}<br />📍 {detail.location}<br />💳 {(detail.payment || []).join(' • ')}</div><div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}><button onClick={() => toggleFav(detail.id)} style={{ background: 'white', border: '1px solid #ddd', padding: '13px', borderRadius: '10px', fontSize: '18px' }}>{favorites.includes(detail.id) ? '❤️' : '🤍'}</button><button onClick={() => setDetail(null)} style={{ flex: 1, background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', fontWeight: '800' }}>Close</button></div></div></div>)}
       {showLogin && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}><div style={{ background: 'white', width: '100%', maxWidth: '400px', borderRadius: '16px', padding: '22px' }}><h3>Login</h3><input placeholder="Full Name *" value={loginForm.name} onChange={e => setLoginForm({ ...loginForm, name: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '14px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Phone *" value={loginForm.phone} onChange={e => setLoginForm({ ...loginForm, phone: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><input placeholder="Location" value={loginForm.location} onChange={e => setLoginForm({ ...loginForm, location: e.target.value })} style={{ width: '100%', padding: '12px', marginTop: '10px', borderRadius: '10px', border: '1px solid #ddd' }} /><button onClick={doLogin} style={{ width: '100%', background: GREEN, color: 'white', border: 'none', padding: '13px', borderRadius: '10px', marginTop: '14px', fontWeight: '800' }}>Login →</button><button onClick={() => setShowLogin(false)} style={{ width: '100%', background: 'none', border: 'none', padding: '10px', color: '#888' }}>Cancel</button></div></div>)}
      {showCats && (<div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={() => setShowCats(false)}><div onClick={e => e.stopPropagation()} style={{ background: 'white', width: '100%', maxWidth: '500px', borderRadius: '20px 20px 0 0', padding: '20px' }}><div style={{ display: 'flex', justifyContent: 'space-between' }}><b>Categories</b><button onClick={() => setShowCats(false)} style={{ border: 'none', background: '#eee', borderRadius: '50%', width: '30px', height: '30px' }}>✕</button></div>{cats.map(c => (<div key={c} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px', borderBottom: '1px solid #eee' }}><span>🏷️ {c}</span><span style={{ color: GREEN, fontWeight: '700' }}>{listings.filter(l => l.category === c).length} items</span></div>))}</div></div>)}
